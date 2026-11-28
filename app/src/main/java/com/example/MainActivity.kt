@@ -28,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Chat
@@ -89,7 +90,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.audio.VoiceNoteManager
-import com.example.auth.attemptAutoSignIn
 import com.example.auth.authStateFlow
 import com.example.auth.configureAppCheck
 import com.example.auth.signOutUser
@@ -101,20 +101,23 @@ import com.example.data.PreferencesManager
 import com.example.data.UniSyncRepository
 import com.example.focus.FocusLockBridge
 import com.example.model.UserRole
+import com.example.ui.components.PersonalDevSupportBadge
 import com.example.ui.components.SmartAlarmFullScreenOverlay
 import com.example.ui.components.UniSyncAppBadgeIcon
 import com.example.ui.components.WorkspaceTopHeader
 import com.example.ui.screens.AouGpaCalculatorScreen
 import com.example.ui.screens.AouPortalsHubScreen
-import com.example.ui.screens.AouSupportDirectoryDialog
 import com.example.ui.screens.AouSupportDirectoryScreen
+import com.example.ui.screens.AppSupportDialog
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.CalendarAndSmartAlarmScreen
 import com.example.ui.screens.DrawerAccountSettingsContent
 import com.example.ui.screens.InstructorChatAndEmailScreen
-import com.example.ui.screens.InstructorDashboardScreen
+import com.example.ui.screens.InstructorEmailsScreen
+import com.example.ui.screens.InstructorHomeScreen
 import com.example.ui.screens.InstructorMaterialsScreen
 import com.example.ui.screens.StudentChatScreen
+import com.example.ui.screens.StudentForumScreen
 import com.example.ui.screens.StudentHomeScreen
 import com.example.ui.screens.StudentHubScreen
 import com.example.ui.screens.StudentInboxScreen
@@ -132,7 +135,8 @@ private enum class StudentDestination(val icon: ImageVector) {
     POMODORO(Icons.Default.Timer),
     CALENDAR(Icons.Default.CalendarMonth),
     CHAT(Icons.Default.Chat),
-    HUB(Icons.Default.Forum),
+    HUB(Icons.Default.AutoAwesome),
+    FORUM(Icons.Default.Forum),
     ROADMAPS(Icons.Default.AccountTree),
     GPA(Icons.Default.Calculate),
     PORTALS(Icons.Default.Language),
@@ -140,7 +144,8 @@ private enum class StudentDestination(val icon: ImageVector) {
 }
 
 private enum class InstructorDestination(val icon: ImageVector) {
-    SMART_INBOX(Icons.Default.Email),
+    HOME(Icons.Default.Home),
+    EMAILS(Icons.Default.Email),
     CALENDAR(Icons.Default.CalendarMonth),
     MATERIALS(Icons.Default.CloudUpload),
     CHAT_EMAIL(Icons.Default.Chat),
@@ -175,18 +180,6 @@ private fun UniSyncRootApp() {
 
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    LaunchedEffect(Unit) {
-        if (Firebase.auth.currentUser == null) {
-            attemptAutoSignIn(
-                context = context,
-                credentialManager = credentialManager,
-                onAuthSuccess = { demoRole = null },
-                onUnauthenticated = {},
-                scope = scope
-            )
-        }
-    }
-
     LaunchedEffect(currentUser) {
         if (currentUser != null) {
             demoRole = null
@@ -217,11 +210,9 @@ private fun UniSyncRootApp() {
                     onSelectRole = { role -> scope.launch { prefsManager.setRole(role) } },
                     languageCode = prefs.languageCode,
                     onLanguageSelected = { code -> scope.launch { prefsManager.setLanguage(code) } },
-                    darkMode = prefs.darkMode,
-                    onToggleDarkMode = { scope.launch { prefsManager.setDarkMode(!prefs.darkMode) } },
-                    isOnline = remember { isDeviceOnline(context) },
                     strings = strings,
-                    onGoogleAuthSuccess = { demoRole = null },
+                    onMicrosoftConnected = { scope.launch { prefsManager.setMicrosoftConnected(true) } },
+                    onClearLocalData = { scope.launch { prefsManager.clearAllLocalData() } },
                     onEnterDemoMode = { role ->
                         scope.launch {
                             prefsManager.setRole(role)
@@ -303,16 +294,17 @@ private fun UniSyncWorkspace(
     val transcribingNoteId by viewModel.transcribingNoteId.collectAsStateWithLifecycle()
     val clustersState by viewModel.clustersState.collectAsStateWithLifecycle()
     val aiActionMessage by viewModel.aiActionMessage.collectAsStateWithLifecycle()
-    val analyzingEmailId by viewModel.aiAnalyzingEmailId.collectAsStateWithLifecycle()
+    val readEmailIds by viewModel.readEmailIds.collectAsStateWithLifecycle()
 
     val voiceNotes by viewModel.voiceNotes.collectAsStateWithLifecycle()
     val isRecordingVoice by viewModel.isRecordingVoice.collectAsStateWithLifecycle()
     val playingVoiceNoteId by viewModel.playingVoiceNoteId.collectAsStateWithLifecycle()
 
     var studentDest by rememberSaveable { mutableStateOf(StudentDestination.HOME) }
-    var instructorDest by rememberSaveable { mutableStateOf(InstructorDestination.SMART_INBOX) }
+    var instructorDest by rememberSaveable { mutableStateOf(InstructorDestination.HOME) }
+    var instructorImportantOnly by rememberSaveable { mutableStateOf(false) }
     var drawerShowSettings by rememberSaveable { mutableStateOf(false) }
-    var showSupportDialog by remember { mutableStateOf(false) }
+    var showPersonalDevSupportDialog by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -364,14 +356,15 @@ private fun UniSyncWorkspace(
         }
     } else if (prefs.role == UserRole.STUDENT && studentDest != StudentDestination.HOME) {
         BackHandler { studentDest = StudentDestination.HOME }
-    } else if (prefs.role == UserRole.INSTRUCTOR && instructorDest != InstructorDestination.SMART_INBOX) {
-        BackHandler { instructorDest = InstructorDestination.SMART_INBOX }
+    } else if (prefs.role == UserRole.INSTRUCTOR && instructorDest != InstructorDestination.HOME) {
+        BackHandler { instructorDest = InstructorDestination.HOME }
     }
 
+    val localizedBranch = LocalizationData.localizedBranchName(prefs.aouBranch, strings)
     val roleSubtitle = buildString {
         append(if (prefs.role == UserRole.STUDENT) strings.studentRole else strings.instructorRole)
         append(" · ${strings.aouPrefix} ")
-        append(prefs.aouBranch)
+        append(localizedBranch)
         append(" · ")
         append(if (viewModel.isCloudAuthenticated) strings.cloudLabel else strings.demoLabel)
     }
@@ -390,7 +383,7 @@ private fun UniSyncWorkspace(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("UniSync", style = MaterialTheme.typography.titleLarge)
                             Text(
-                                text = "${strings.aouPrefix} · ${prefs.aouBranch}",
+                                text = "${strings.aouPrefix} · $localizedBranch",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -439,7 +432,7 @@ private fun UniSyncWorkspace(
                         onRoleSwitch = { newRole ->
                             viewModel.setRole(newRole)
                             studentDest = StudentDestination.HOME
-                            instructorDest = InstructorDestination.SMART_INBOX
+                            instructorDest = InstructorDestination.HOME
                         },
                         onLanguageSelected = { viewModel.setLanguage(it) },
                         onToggleDarkMode = { viewModel.toggleDarkMode() },
@@ -447,27 +440,6 @@ private fun UniSyncWorkspace(
                         onBranchSelected = { viewModel.setAouBranch(it) },
                         onMajorSelected = { viewModel.setMajorId(it) },
                         onProfilePhotoPicked = { viewModel.saveProfilePhotoFromUri(it) },
-                        onOpenGpaCalculator = if (prefs.role == UserRole.STUDENT) {
-                            {
-                                if (isPomodoroLocked) {
-                                    viewModel.recordDistractionAttempt()
-                                    viewModel.reopenFocusLockOverlay()
-                                } else {
-                                    studentDest = StudentDestination.GPA
-                                }
-                            }
-                        } else null,
-                        onOpenPortalsHub = {
-                            if (isPomodoroLocked) {
-                                viewModel.recordDistractionAttempt()
-                                viewModel.reopenFocusLockOverlay()
-                            } else if (prefs.role == UserRole.STUDENT) {
-                                studentDest = StudentDestination.PORTALS
-                            } else {
-                                instructorDest = InstructorDestination.PORTALS
-                            }
-                        },
-                        onOpenSupportDirectory = { showSupportDialog = true },
                         onSignOut = onExitDemoOrSignOut
                     )
                 } else {
@@ -509,6 +481,24 @@ private fun UniSyncWorkspace(
                         }
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                         NavigationDrawerItem(
+                            icon = {
+                                PersonalDevSupportBadge(
+                                    size = 24.dp,
+                                    contentDescription = strings.appSupport
+                                )
+                            },
+                            label = { Text(strings.appSupport, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            selected = false,
+                            onClick = {
+                                drawerScope.launch { drawerState.close() }
+                                showPersonalDevSupportDialog = true
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = 12.dp, vertical = 2.dp)
+                                .testTag("drawer_personal_dev_support_item")
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        NavigationDrawerItem(
                             icon = { Icon(Icons.Default.Settings, contentDescription = strings.settings) },
                             label = { Text(strings.settings) },
                             selected = false,
@@ -547,7 +537,7 @@ private fun UniSyncWorkspace(
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.Menu, contentDescription = "Open sidebar menu")
+                            Icon(Icons.Default.Menu, contentDescription = strings.openMenuLabel)
                         }
                         Spacer(Modifier.height(8.dp))
                         if (prefs.role == UserRole.STUDENT) {
@@ -558,6 +548,7 @@ private fun UniSyncWorkspace(
                                 StudentDestination.CALENDAR,
                                 StudentDestination.CHAT,
                                 StudentDestination.HUB,
+                                StudentDestination.FORUM,
                                 StudentDestination.ROADMAPS,
                                 StudentDestination.GPA
                             ).forEach { dest ->
@@ -616,7 +607,7 @@ private fun UniSyncWorkspace(
                                     ) {
                                         Icon(
                                             Icons.Default.Menu,
-                                            contentDescription = "Open sidebar",
+                                            contentDescription = strings.openMenuLabel,
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
@@ -625,20 +616,12 @@ private fun UniSyncWorkspace(
                                     WorkspaceTopHeader(
                                         title = "UniSync",
                                         subtitle = roleSubtitle,
-                                        profilePhotoUri = prefs.profilePhotoUri,
                                         isOnline = isOnline,
                                         darkMode = prefs.darkMode,
                                         toggleThemeDescription = if (prefs.darkMode) strings.lightMode else strings.darkMode,
                                         onToggleDarkMode = { viewModel.toggleDarkMode() },
-                                        onOpenAccountSettings = {
-                                            if (isPomodoroLocked) {
-                                                viewModel.recordDistractionAttempt()
-                                                viewModel.reopenFocusLockOverlay()
-                                            } else {
-                                                drawerShowSettings = true
-                                                drawerScope.launch { drawerState.open() }
-                                            }
-                                        }
+                                        personalDevSupportDescription = strings.appSupport,
+                                        onOpenPersonalDevSupport = { showPersonalDevSupportDialog = true }
                                     )
                                 }
                             }
@@ -680,7 +663,8 @@ private fun UniSyncWorkspace(
                                     }
                                 } else {
                                     val compactInstructorTabs = listOf(
-                                        InstructorDestination.SMART_INBOX,
+                                        InstructorDestination.HOME,
+                                        InstructorDestination.EMAILS,
                                         InstructorDestination.CALENDAR,
                                         InstructorDestination.MATERIALS,
                                         InstructorDestination.CHAT_EMAIL
@@ -721,11 +705,13 @@ private fun UniSyncWorkspace(
                                 )
                                 StudentDestination.INBOX -> StudentInboxScreen(
                                     inboxState = inboxState,
-                                    analyzingEmailId = analyzingEmailId,
+                                    readEmailIds = readEmailIds,
                                     isRecordingAudio = isRecordingVoice,
                                     playingAudioId = playingVoiceNoteId,
                                     strings = strings,
-                                    onSummarizeAi = { viewModel.summarizeEmailWithAi(it) },
+                                    onMarkEmailRead = { viewModel.markEmailRead(it) },
+                                    onTranslateAndSuggestReply = { viewModel.translateAndSuggestEmailReply(it) },
+                                    onReplyToEmail = { email, reply -> viewModel.replyToSingleEmail(email, reply) },
                                     onAddDeadlineToCalendar = { viewModel.addExtractedDeadlineToCalendar(it) },
                                     onComposeEmail = { to, code, sub, body, prio, attN, attU, attT ->
                                         viewModel.composeEmail(to, code, sub, body, prio, attN, attU, attT)
@@ -785,25 +771,17 @@ private fun UniSyncWorkspace(
                                     mindMapState = mindMapState,
                                     flashcardsState = flashcardsState,
                                     studyVisualState = studyVisualState,
-                                    forumState = forumPostsState,
                                     personalMaterialsState = personalMaterialsState,
                                     courseMaterialsState = courseMaterialsState,
                                     voiceNotes = voiceNotes,
                                     isRecordingVoice = isRecordingVoice,
                                     playingVoiceNoteId = playingVoiceNoteId,
                                     transcribingNoteId = transcribingNoteId,
-                                    displayName = displayName,
                                     strings = strings,
                                     onSendTutorPrompt = { viewModel.sendTutorPrompt(it) },
                                     onGenerateMindMap = { viewModel.generateStudyMindMap(it) },
                                     onGenerateFlashcards = { viewModel.generateStudyFlashcards(it) },
                                     onGenerateStudyVisual = { viewModel.generateStudyVisual(it) },
-                                    onCreateForumPost = { author, cat, title, body, attN, attU, attT ->
-                                        viewModel.createForumPost(author, cat, title, body, attN, attU, attT)
-                                    },
-                                    onReplyForumPost = { post, reply ->
-                                        viewModel.replyToForumPost(post, reply)
-                                    },
                                     onAddPersonalMaterial = { title, content, uri, fileName, type ->
                                         viewModel.addPersonalMaterial(title, content, uri, fileName, type)
                                     },
@@ -811,9 +789,24 @@ private fun UniSyncWorkspace(
                                     onStartVoiceRecord = { viewModel.startVoiceRecording("AOU_Study") },
                                     onStopVoiceRecord = { viewModel.stopVoiceRecording() },
                                     onToggleVoicePlay = { viewModel.toggleVoiceNotePlayback(it) },
-                                    onToggleAudioPath = { id, path -> viewModel.playAudioPath(id, path) },
                                     onTranscribeVoiceNote = { viewModel.transcribeVoiceNoteToNotes(it) },
                                     onDeleteVoiceNote = { viewModel.deleteVoiceNote(it) }
+                                )
+                                StudentDestination.FORUM -> StudentForumScreen(
+                                    forumState = forumPostsState,
+                                    displayName = displayName,
+                                    isRecordingAudio = isRecordingVoice,
+                                    playingAudioId = playingVoiceNoteId,
+                                    strings = strings,
+                                    onCreatePost = { author, cat, title, body, attN, attU, attT ->
+                                        viewModel.createForumPost(author, cat, title, body, attN, attU, attT)
+                                    },
+                                    onReply = { post, reply ->
+                                        viewModel.replyToForumPost(post, reply)
+                                    },
+                                    onStartAudioRecord = { viewModel.startVoiceRecording("Forum_Audio") },
+                                    onStopAudioRecord = { viewModel.stopVoiceRecording() },
+                                    onTogglePlayAudio = { id, path -> viewModel.playAudioPath(id, path) }
                                 )
                                 StudentDestination.ROADMAPS -> StudentRoadmapsScreen(
                                     selectedMajorId = prefs.majorId,
@@ -838,25 +831,39 @@ private fun UniSyncWorkspace(
                                     strings = strings,
                                     onSelectBranch = { viewModel.setAouBranch(it) }
                                 )
-                                StudentDestination.SUPPORT -> AouSupportDirectoryScreen(strings = strings)
+                                StudentDestination.SUPPORT -> AouSupportDirectoryScreen(
+                                    strings = strings,
+                                    onOpenAppSupport = { showPersonalDevSupportDialog = true }
+                                )
                             }
                         } else {
                             when (instructorDest) {
-                                InstructorDestination.SMART_INBOX -> InstructorDashboardScreen(
-                                    inboxState = inboxState,
+                                InstructorDestination.HOME -> InstructorHomeScreen(
                                     calendarState = calendarState,
-                                    clustersState = clustersState,
-                                    analyzingEmailId = analyzingEmailId,
+                                    inboxState = inboxState,
+                                    readEmailIds = readEmailIds,
                                     currentTimeMillis = currentTimeMillis,
+                                    strings = strings,
+                                    onOpenEmails = { important ->
+                                        instructorImportantOnly = important
+                                        instructorDest = InstructorDestination.EMAILS
+                                    }
+                                )
+                                InstructorDestination.EMAILS -> InstructorEmailsScreen(
+                                    inboxState = inboxState,
+                                    clustersState = clustersState,
+                                    readEmailIds = readEmailIds,
+                                    importantOnly = instructorImportantOnly,
+                                    onImportantOnlyChange = { instructorImportantOnly = it },
                                     isRecordingAudio = isRecordingVoice,
                                     playingAudioId = playingVoiceNoteId,
                                     strings = strings,
+                                    onMarkEmailRead = { viewModel.markEmailRead(it) },
                                     onGroupQuestionsWithAi = { viewModel.groupRepeatedStudentQuestionsWithAi() },
                                     onSendUnifiedReply = { cluster, reply ->
                                         viewModel.sendUnifiedReplyToCluster(cluster, reply)
                                     },
-                                    onSummarizeAi = { viewModel.summarizeEmailWithAi(it) },
-                                    onDraftReplyAi = { viewModel.draftReplyWithAi(it) },
+                                    onTranslateAndSuggestReply = { viewModel.translateAndSuggestEmailReply(it) },
                                     onReplySingleEmail = { email, reply ->
                                         viewModel.replyToSingleEmail(email, reply)
                                     },
@@ -912,7 +919,10 @@ private fun UniSyncWorkspace(
                                     strings = strings,
                                     onSelectBranch = { viewModel.setAouBranch(it) }
                                 )
-                                InstructorDestination.SUPPORT -> AouSupportDirectoryScreen(strings = strings)
+                                InstructorDestination.SUPPORT -> AouSupportDirectoryScreen(
+                                    strings = strings,
+                                    onOpenAppSupport = { showPersonalDevSupportDialog = true }
+                                )
                             }
                         }
                     }
@@ -921,8 +931,11 @@ private fun UniSyncWorkspace(
         }
     }
 
-    if (showSupportDialog) {
-        AouSupportDirectoryDialog(strings = strings, onDismiss = { showSupportDialog = false })
+    if (showPersonalDevSupportDialog) {
+        AppSupportDialog(
+            strings = strings,
+            onDismiss = { showPersonalDevSupportDialog = false }
+        )
     }
 
     ringingAlarm?.let { alarm ->
@@ -941,6 +954,7 @@ private fun studentDestLabel(dest: StudentDestination, strings: AppStrings): Str
     StudentDestination.CALENDAR -> strings.navCalendar
     StudentDestination.CHAT -> strings.navChat
     StudentDestination.HUB -> strings.navStudyHub
+    StudentDestination.FORUM -> strings.navForum
     StudentDestination.ROADMAPS -> strings.navRoadmaps
     StudentDestination.GPA -> strings.navGpaCalc
     StudentDestination.PORTALS -> strings.navPortals
@@ -948,7 +962,8 @@ private fun studentDestLabel(dest: StudentDestination, strings: AppStrings): Str
 }
 
 private fun instructorDestLabel(dest: InstructorDestination, strings: AppStrings): String = when (dest) {
-    InstructorDestination.SMART_INBOX -> strings.navSmartInbox
+    InstructorDestination.HOME -> strings.instHome
+    InstructorDestination.EMAILS -> strings.emailsTab
     InstructorDestination.CALENDAR -> strings.navCalendar
     InstructorDestination.MATERIALS -> strings.navMaterials
     InstructorDestination.CHAT_EMAIL -> strings.navChatEmail

@@ -16,7 +16,6 @@ data class AppStrings(
     val studentRoleSubtitle: String,
     val instructorRole: String,
     val instructorRoleSubtitle: String,
-    val signInGoogle: String,
     val signInMicrosoft: String,
     val tryDemoAccount: String,
     val offlineReady: String,
@@ -120,7 +119,115 @@ data class AppStrings(
     val creditHoursLabel: String,
     val gradeLabel: String,
     val aouPortalsTitle: String,
-    val aouSupportTitle: String
+    val aouSupportTitle: String,
+    val isArabic: Boolean = false,
+    val navForum: String = "Freshmen Q&A",
+    val appSupport: String = "Personal Dev Support",
+    val appSupportTitle: String = "Personal Developer Support",
+    val appSupportDesc: String = "Direct personal developer support — separate from university mail & instructor support. Send bugs, complaints, or feature feedback.",
+    val sendToBothEmails: String = "Send to Both Developers",
+    val sendToEmail1: String = "Email engsohail245@gmail.com",
+    val sendToEmail2: String = "Email Mmok69700@gmail.com",
+    val issueSubjectHint: String = "Issue Subject",
+    val issueDetailsHint: String = "Describe your issue or feedback...",
+    val sendIssueLabel: String = "Send Report",
+    val privacyPolicy: String = "Privacy Policy",
+    val privacyIntro: String = "UniSync respects your academic privacy and stores personal preferences, roadmaps, GPA records, and alarms safely on your device.",
+    val privacyLocalPoint: String = "• Local-first DataStore: study roadmaps, GPA courses, alarms, and profile photos remain under your control.",
+    val privacyNoAdsPoint: String = "• Zero ad tracking or third-party data selling.",
+    val privacyAuthPoint: String = "• Optional Microsoft / Outlook connection (Client ID: 8326f723-eb8a-4288-b346-9614eb8608c3) without mandatory cloud login.",
+    val privacySupportPoint: String = "• Direct developer privacy & support contact: engsohail245@gmail.com and Mmok69700@gmail.com.",
+    val clearLocalData: String = "Clear Local Data",
+    val localDataCleared: String = "Local app data cleared successfully.",
+    val instHome: String = "Home",
+    val emailsTab: String = "Emails",
+    val nextAppointment: String = "Next Appointment",
+    val importantEmailsCard: String = "Important Emails",
+    val unreadDupEmailsCard: String = "Unread & Repeated Inquiries",
+    val openEmailsBtn: String = "Open Emails",
+    val tapToOpenEmail: String = "Tap any email to open, translate & reply",
+    val translateAndSuggest: String = "Translate & Suggest Reply",
+    val translatingLabel: String = "Translating...",
+    val translatedHeading: String = "Translation",
+    val suggestedReplyHeading: String = "Suggested Reply",
+    val sendReplyLabel: String = "Send Reply",
+    val replyLabel: String = "Reply",
+    val unreadBadge: String = "Unread",
+    val readBadge: String = "Read",
+    val repliedBadge: String = "Replied",
+    val syncAlarmLabel: String = "Sync Alarm",
+    val searchEmailsHint: String = "Search sender, course code (M251), or keyword...",
+    val priorityCritical: String = "Critical",
+    val priorityHigh: String = "High",
+    val priorityNormal: String = "Normal",
+    val priorityLow: String = "Low",
+    val criticalToLow: String = "Critical → Low",
+    val lowToCritical: String = "Low → Critical",
+    val startingNowLabel: String = "Starting Now",
+    val noUpcomingEventsLabel: String = "No upcoming deadlines or lectures scheduled.",
+    val noEventsYetLabel: String = "No scheduled events or alarms yet.",
+    val pickDateLabel: String = "Date",
+    val pickTimeLabel: String = "Time (24h)",
+    val todayLabel: String = "Today",
+    val tomorrowLabel: String = "Tomorrow",
+    val allDatesLabel: String = "All Dates",
+    val appointmentTypeLabel: String = "Appointment Type",
+    val manualAlarmsHeading: String = "Manual Alarms",
+    val scheduledEventsHeading: String = "Scheduled Events",
+    val addManualAlarmTitle: String = "Create Manual Smart Alarm",
+    val createEventTitle: String = "Create Academic Event",
+    val alarmTitleLabel: String = "Title",
+    val notesLocationLabel: String = "Location / Notes",
+    val ringtoneLabel: String = "Ringtone (6 Options)",
+    val volumeLabel: String = "Volume",
+    val previewLabel: String = "Preview",
+    val fullAlertLabel: String = "Full Alert",
+    val alarmEnabledLabel: String = "Smart Alarm Enabled",
+    val alarmMutedLabel: String = "Alarm muted",
+    val saveLabel: String = "Save",
+    val cancelLabel: String = "Cancel",
+    val copyLabel: String = "Copy",
+    val copyLinkLabel: String = "Copy Link",
+    val copiedLabel: String = "Copied",
+    val emailLabel: String = "Email",
+    val sendLabel: String = "Send",
+    val postLabel: String = "Post",
+    val submitLabel: String = "Submit",
+    val imageLabel: String = "Image",
+    val fileLabel: String = "File",
+    val audioLabel: String = "Audio",
+    val stopLabel: String = "Stop",
+    val recordLabel: String = "Record",
+    val transcribeLabel: String = "Transcribe",
+    val saveNoteLabel: String = "Save Note",
+    val uploadBookLabel: String = "Upload Book/File",
+    val deleteLabel: String = "Delete",
+    val prevLabel: String = "Prev",
+    val nextLabel: String = "Next",
+    val showQuestionLabel: String = "Show Question",
+    val revealAnswerLabel: String = "Reveal Answer",
+    val publishMaterialLabel: String = "Publish Material",
+    val newEmailLabel: String = "New Email",
+    val recipientLabel: String = "Recipient",
+    val courseLabel: String = "Course",
+    val subjectLabel: String = "Subject",
+    val messageLabel: String = "Message",
+    val toggleThemeLabel: String = "Toggle theme",
+    val openMenuLabel: String = "Open menu",
+    val completedSessionsLabel: String = "Completed sessions today",
+    val milestoneRewardsTitle: String = "30-Minute Milestone Rewards",
+    val deepFocusSessionLabel: String = "Deep Focus Session",
+    val readyToFocusLabel: String = "Ready to focus",
+    val studyingHardLabel: String = "Studying hard...",
+    val breakRestLabel: String = "Break sip & rest!",
+    val okLabel: String = "OK",
+    val iosPlatformTitle: String = "App Store (iOS / iPadOS)",
+    val androidPlatformTitle: String = "Android (Native App & PWA)",
+    val windowsPlatformTitle: String = "Windows",
+    val macosPlatformTitle: String = "macOS",
+    val msConnectStarted: String = "Microsoft Entra ID OAuth started (Client: 8326f723…). Optional — you can enter the app anytime.",
+    val msNoBrowser: String = "No browser found for Microsoft Entra ID redirect. You can enter directly with Demo Account.",
+    val allBranchesLabel: String = "All Branches"
 )
 
 object LocalizationData {
@@ -160,9 +267,8 @@ object LocalizationData {
             studentRoleSubtitle = "الخطط · بومودورو · مركز الدراسة",
             instructorRole = "عضو هيئة تدريس",
             instructorRoleSubtitle = "الفرز الذكي · المحاضرات · المحادثة",
-            signInGoogle = "تسجيل الدخول عبر Google",
             signInMicrosoft = "ربط حساب Microsoft / Outlook",
-            tryDemoAccount = "حساب تجريبي فوري",
+            tryDemoAccount = "الدخول السريع / حساب تجريبي",
             offlineReady = "جاهز بدون إنترنت",
             onlineSynced = "متزامن سحابياً",
             lightMode = "الوضع الفاتح",
@@ -218,16 +324,16 @@ object LocalizationData {
             settings = "الحساب والإعدادات",
             navigationLabel = "القائمة",
             majorLabel = "التخصص",
-            dataProtectionLabel = "حماية البيانات: ملاحظاتك وجداولك وملفاتك محمية داخل نظام أمان Android و Firebase.",
-            getAppsLabel = "تحميل التطبيق (App Store · Google Play · Windows · macOS)",
+            dataProtectionLabel = "حماية البيانات: ملاحظاتك وجداولك وملفاتك محمية داخل نظام أمان Android و التخزين المحلي.",
+            getAppsLabel = "تحميل التطبيق (App Store · أندرويد و PWA · Windows · macOS)",
             profileTapHint = "اضغط على الصورة لتغييرها",
             signOut = "تسجيل الخروج",
             customAppIcon = "تخصيص أيقونة التطبيق",
             profilePhoto = "الصورة الشخصية",
             aouBranch = "فرع الجامعة العربية المفتوحة",
             aouPrefix = "الجامعة العربية المفتوحة",
-            cloudLabel = "سحابي",
-            demoLabel = "تجريبي",
+            cloudLabel = "متصل",
+            demoLabel = "محلي",
             language = "اللغة",
             fontSizeLabel = "حجم الخط",
             manageAllLabel = "إدارة الكل",
@@ -264,7 +370,115 @@ object LocalizationData {
             creditHoursLabel = "الساعات المعتمدة",
             gradeLabel = "التقدير",
             aouPortalsTitle = "بوابات الجامعة العربية المفتوحة",
-            aouSupportTitle = "الدعم الفني وخدمات الجامعة"
+            aouSupportTitle = "الدعم الفني وخدمات الجامعة",
+            isArabic = true,
+            navForum = "منتدى المستجدين",
+            appSupport = "دعم التطوير الشخصي",
+            appSupportTitle = "دعم التطوير الشخصي",
+            appSupportDesc = "قناة دعم شخصي مباشر من مطوري التطبيق — منفصلة تماماً عن البريد الجامعي ودعم أعضاء هيئة التدريس. أرسل المشاكل أو الشكاوى أو الاقتراحات مباشرة.",
+            sendToBothEmails = "إرسال لكلا البريدين معاً",
+            sendToEmail1 = "مراسلة engsohail245@gmail.com",
+            sendToEmail2 = "مراسلة Mmok69700@gmail.com",
+            issueSubjectHint = "عنوان المشكلة أو الشكوى",
+            issueDetailsHint = "اشرح المشكلة أو الاقتراح بالتفصيل...",
+            sendIssueLabel = "إرسال البلاغ",
+            privacyPolicy = "سياسة الخصوصية",
+            privacyIntro = "يحترم تطبيق UniSync خصوصيتك الأكاديمية ويحفظ تفضيلاتك وخططك الدراسية وحاسبة المعدل والمنبهات محلياً على جهازك.",
+            privacyLocalPoint = "• تخزين محلي آمن: تبقى الخطط الدراسية والمعدل والمنبهات والملفات تحت تحكمك الكامل.",
+            privacyNoAdsPoint = "• لا توجد إعلانات تتبع أو بيع أو مشاركة لبياناتك مع أي جهة تسويقية.",
+            privacyAuthPoint = "• ربط Microsoft / Outlook (معرّف العميل: 8326f723-eb8a-4288-b346-9614eb8608c3) اختياري بالكامل ولا يلزم لتشغيل التطبيق.",
+            privacySupportPoint = "• للتواصل المباشر حول الخصوصية أو الدعم: engsohail245@gmail.com و Mmok69700@gmail.com.",
+            clearLocalData = "مسح البيانات المحلية",
+            localDataCleared = "تم مسح البيانات المحلية بنجاح.",
+            instHome = "الرئيسية",
+            emailsTab = "الرسائل",
+            nextAppointment = "الموعد القادم",
+            importantEmailsCard = "الرسائل المهمة",
+            unreadDupEmailsCard = "الرسائل غير المقروءة والمتكررة",
+            openEmailsBtn = "فتح البريد",
+            tapToOpenEmail = "اضغط على أي رسالة للفتح والترجمة والرد",
+            translateAndSuggest = "الترجمة واقتراح الرد",
+            translatingLabel = "جاري الترجمة...",
+            translatedHeading = "الترجمة",
+            suggestedReplyHeading = "الرد المقترح",
+            sendReplyLabel = "إرسال الرد",
+            replyLabel = "رد",
+            unreadBadge = "غير مقروء",
+            readBadge = "مقروء",
+            repliedBadge = "تم الرد",
+            syncAlarmLabel = "مزامنة منبه",
+            searchEmailsHint = "ابحث باسم المرسل أو رمز المادة (M251) أو كلمة مفتاحية...",
+            priorityCritical = "حرج",
+            priorityHigh = "مهم",
+            priorityNormal = "عادي",
+            priorityLow = "منخفض",
+            criticalToLow = "من الأهم للأقل",
+            lowToCritical = "من الأقل للأهم",
+            startingNowLabel = "يبدأ الآن",
+            noUpcomingEventsLabel = "لا توجد مواعيد أو محاضرات قادمة حالياً.",
+            noEventsYetLabel = "لا توجد أحداث أو منبهات مجدولة بعد.",
+            pickDateLabel = "التاريخ",
+            pickTimeLabel = "الوقت (24 ساعة)",
+            todayLabel = "اليوم",
+            tomorrowLabel = "غداً",
+            allDatesLabel = "كل التواريخ",
+            appointmentTypeLabel = "نوع الموعد",
+            manualAlarmsHeading = "المنبهات اليدوية",
+            scheduledEventsHeading = "الأحداث والمحاضرات المجدولة",
+            addManualAlarmTitle = "إنشاء منبه يدوي ذكي",
+            createEventTitle = "إنشاء موعد أكاديمي",
+            alarmTitleLabel = "العنوان",
+            notesLocationLabel = "المكان / الملاحظات",
+            ringtoneLabel = "نغمة التنبيه (6 نغمات)",
+            volumeLabel = "مستوى الصوت",
+            previewLabel = "معاينة",
+            fullAlertLabel = "تنبيه كامل",
+            alarmEnabledLabel = "تفعيل المنبه الذكي",
+            alarmMutedLabel = "المنبه صامت",
+            saveLabel = "حفظ",
+            cancelLabel = "إلغاء",
+            copyLabel = "نسخ",
+            copyLinkLabel = "نسخ الرابط",
+            copiedLabel = "تم النسخ",
+            emailLabel = "بريد",
+            sendLabel = "إرسال",
+            postLabel = "نشر",
+            submitLabel = "إرسال",
+            imageLabel = "صورة",
+            fileLabel = "ملف",
+            audioLabel = "صوت",
+            stopLabel = "إيقاف",
+            recordLabel = "تسجيل",
+            transcribeLabel = "تفريغ نصي",
+            saveNoteLabel = "حفظ الملاحظة",
+            uploadBookLabel = "رفع كتاب / ملف",
+            deleteLabel = "حذف",
+            prevLabel = "السابق",
+            nextLabel = "التالي",
+            showQuestionLabel = "إظهار السؤال",
+            revealAnswerLabel = "كشف الإجابة",
+            publishMaterialLabel = "نشر المادة العلمية",
+            newEmailLabel = "رسالة جديدة",
+            recipientLabel = "المستلم",
+            courseLabel = "المادة",
+            subjectLabel = "الموضوع",
+            messageLabel = "الرسالة",
+            toggleThemeLabel = "تبديل المظهر",
+            openMenuLabel = "فتح القائمة",
+            completedSessionsLabel = "الجلسات المكتملة اليوم",
+            milestoneRewardsTitle = "مكافآت كل 30 دقيقة تركيز",
+            deepFocusSessionLabel = "جلسة تركيز عميق",
+            readyToFocusLabel = "جاهز للتركيز",
+            studyingHardLabel = "جاري المذاكرة بتركيز...",
+            breakRestLabel = "وقت راحة واسترخاء!",
+            okLabel = "حسناً",
+            iosPlatformTitle = "App Store (آيفون وآيباد)",
+            androidPlatformTitle = "أندرويد (تطبيق و PWA)",
+            windowsPlatformTitle = "ويندوز (Windows)",
+            macosPlatformTitle = "ماك (macOS)",
+            msConnectStarted = "بدأ ربط حساب Microsoft Entra ID (المعرف: 8326f723…). يمكنك الدخول للتطبيق في أي وقت.",
+            msNoBrowser = "لا يوجد متصفح متاح لفتح Microsoft Entra ID. يمكنك الدخول مباشرة بالحساب التجريبي.",
+            allBranchesLabel = "جميع الفروع"
         )
         "fr" -> defaultEnglishStrings().copy(
             welcomeSubtitle = "Espace académique intelligent unifié",
@@ -273,7 +487,6 @@ object LocalizationData {
             studentRoleSubtitle = "Parcours · Pomodoro · Étude",
             instructorRole = "Enseignant",
             instructorRoleSubtitle = "Tri IA · Cours · Chat",
-            signInGoogle = "Connexion avec Google",
             signInMicrosoft = "Connexion Microsoft / Outlook",
             tryDemoAccount = "Compte Démo",
             offlineReady = "Mode hors ligne prêt",
@@ -331,7 +544,7 @@ object LocalizationData {
             settings = "Compte & Paramètres",
             navigationLabel = "Navigation",
             majorLabel = "Spécialité",
-            getAppsLabel = "Télécharger (App Store · Google Play · Windows · macOS)",
+            getAppsLabel = "Télécharger (App Store · Android & PWA · Windows · macOS)",
             signOut = "Déconnexion",
             customAppIcon = "Icône personnalisée",
             profilePhoto = "Photo de profil",
@@ -384,7 +597,6 @@ object LocalizationData {
             studentRoleSubtitle = "Rutas · Pomodoro · Estudio",
             instructorRole = "Docente",
             instructorRoleSubtitle = "Clasificación IA · Materiales · Chat",
-            signInGoogle = "Iniciar con Google",
             signInMicrosoft = "Conectar Microsoft / Outlook",
             tryDemoAccount = "Cuenta Demo",
             offlineReady = "Listo sin conexión",
@@ -494,7 +706,6 @@ object LocalizationData {
             studentRoleSubtitle = "روڈ میپ · پومودورو · اسٹڈی ہب",
             instructorRole = "استاد / فیکلٹی",
             instructorRoleSubtitle = "AI ترتیب · لیکچرز · چیٹ",
-            signInGoogle = "Google کے ساتھ سائن ان",
             signInMicrosoft = "Microsoft / Outlook کنیکٹ",
             tryDemoAccount = "ڈیمو اکاؤنٹ",
             offlineReady = "آف لائن موڈ تیار",
@@ -604,7 +815,6 @@ object LocalizationData {
             studentRoleSubtitle = "مسیرها · پومودورو · مطالعه",
             instructorRole = "استاد",
             instructorRoleSubtitle = "دسته‌بندی هوشمند · جزوه‌ها · گفتگو",
-            signInGoogle = "ورود با Google",
             signInMicrosoft = "اتصال Microsoft / Outlook",
             tryDemoAccount = "حساب آزمایشی",
             offlineReady = "آماده آفلاین",
@@ -712,7 +922,6 @@ object LocalizationData {
             chooseRole = "Rolünüzü Seçin",
             studentRole = "Öğrenci",
             instructorRole = "Öğretim Üyesi",
-            signInGoogle = "Google ile Giriş Yap",
             signInMicrosoft = "Microsoft / Outlook Bağla",
             tryDemoAccount = "Demo Hesap",
             offlineReady = "Çevrimdışı Hazır",
@@ -797,7 +1006,6 @@ object LocalizationData {
             chooseRole = "Rolle wählen",
             studentRole = "Studierende",
             instructorRole = "Lehrkraft",
-            signInGoogle = "Mit Google anmelden",
             signInMicrosoft = "Microsoft / Outlook verbinden",
             tryDemoAccount = "Demo-Konto",
             offlineReady = "Offline bereit",
@@ -875,7 +1083,6 @@ object LocalizationData {
             chooseRole = "Pilih Peran Anda",
             studentRole = "Mahasiswa",
             instructorRole = "Dosen / Pengajar",
-            signInGoogle = "Masuk dengan Google",
             signInMicrosoft = "Hubungkan Microsoft / Outlook",
             tryDemoAccount = "Akun Demo",
             navHome = "Beranda",
@@ -931,7 +1138,6 @@ object LocalizationData {
             chooseRole = "Pilih Peranan Anda",
             studentRole = "Pelajar",
             instructorRole = "Pensyarah",
-            signInGoogle = "Log masuk dengan Google",
             signInMicrosoft = "Sambung Microsoft / Outlook",
             tryDemoAccount = "Akaun Demo",
             navHome = "Utama",
@@ -984,7 +1190,6 @@ object LocalizationData {
             chooseRole = "अपनी भूमिका चुनें",
             studentRole = "छात्र",
             instructorRole = "प्रोफ़ेसर / शिक्षक",
-            signInGoogle = "Google से साइन इन करें",
             tryDemoAccount = "डेमो खाता",
             navHome = "होम",
             navInbox = "इनबॉक्स",
@@ -1036,7 +1241,6 @@ object LocalizationData {
             chooseRole = "আপনার ভূমিকা নির্বাচন করুন",
             studentRole = "শিক্ষার্থী",
             instructorRole = "শিক্ষক / অনুষদ",
-            signInGoogle = "Google দিয়ে সাইন ইন",
             tryDemoAccount = "ডেমো অ্যাকাউন্ট",
             navHome = "হোম",
             navInbox = "ইনবক্স",
@@ -1088,7 +1292,6 @@ object LocalizationData {
             chooseRole = "Выберите роль",
             studentRole = "Студент",
             instructorRole = "Преподаватель",
-            signInGoogle = "Войти через Google",
             tryDemoAccount = "Демо-аккаунт",
             navHome = "Главная",
             navInbox = "Входящие",
@@ -1140,7 +1343,6 @@ object LocalizationData {
             chooseRole = "选择您的身份",
             studentRole = "学生",
             instructorRole = "教师",
-            signInGoogle = "使用 Google 登录",
             tryDemoAccount = "演示账号",
             navHome = "首页",
             navInbox = "收件箱",
@@ -1195,7 +1397,6 @@ object LocalizationData {
             chooseRole = "役割を選択",
             studentRole = "学生",
             instructorRole = "教員",
-            signInGoogle = "Google でログイン",
             tryDemoAccount = "デモアカウント",
             navHome = "ホーム",
             navInbox = "受信箱",
@@ -1247,7 +1448,6 @@ object LocalizationData {
             chooseRole = "역할 선택",
             studentRole = "학생",
             instructorRole = "교수 / 강사",
-            signInGoogle = "Google로 로그인",
             tryDemoAccount = "데모 계정",
             navHome = "홈",
             navInbox = "받은편지함",
@@ -1299,7 +1499,6 @@ object LocalizationData {
             chooseRole = "Escolha seu perfil",
             studentRole = "Estudante",
             instructorRole = "Docente",
-            signInGoogle = "Entrar com Google",
             tryDemoAccount = "Conta Demo",
             navHome = "Início",
             navInbox = "Caixa",
@@ -1351,7 +1550,6 @@ object LocalizationData {
             chooseRole = "Seleziona il tuo ruolo",
             studentRole = "Studente",
             instructorRole = "Docente",
-            signInGoogle = "Accedi con Google",
             tryDemoAccount = "Account Demo",
             navHome = "Home",
             navInbox = "Posta",
@@ -1403,7 +1601,6 @@ object LocalizationData {
             chooseRole = "Chagua Wajibu Wako",
             studentRole = "Mwanafunzi",
             instructorRole = "Mhadhiri",
-            signInGoogle = "Ingia na Google",
             tryDemoAccount = "Akaunti ya Majaribio",
             navHome = "Nyumbani",
             navInbox = "Barua",
@@ -1455,7 +1652,6 @@ object LocalizationData {
             chooseRole = "Piliin ang Iyong Papel",
             studentRole = "Estudyante",
             instructorRole = "Guro / Faculty",
-            signInGoogle = "Mag-sign in gamit ang Google",
             tryDemoAccount = "Demo Account",
             navHome = "Home",
             navInbox = "Inbox",
@@ -1512,9 +1708,8 @@ object LocalizationData {
         studentRoleSubtitle = "Roadmaps · Pomodoro · Study Hub",
         instructorRole = "Instructor / Faculty",
         instructorRoleSubtitle = "AI Triage · Materials · Chat",
-        signInGoogle = "Sign in with Google",
         signInMicrosoft = "Connect Microsoft / Outlook",
-        tryDemoAccount = "Try Demo Account",
+        tryDemoAccount = "Enter / Try Demo Account",
         offlineReady = "Offline Mode Ready",
         onlineSynced = "Cloud Synced",
         lightMode = "Light Mode",
@@ -1570,16 +1765,16 @@ object LocalizationData {
         settings = "Account & Settings",
         navigationLabel = "Menu",
         majorLabel = "Major",
-        dataProtectionLabel = "Data Protection: Notes, schedules & files stay protected inside Android & Firebase security.",
-        getAppsLabel = "Get Apps (App Store · Google Play · Windows · macOS)",
+        dataProtectionLabel = "Data Protection: Notes, schedules & files stay protected locally on your device.",
+        getAppsLabel = "Get Apps (App Store · Android & PWA · Windows · macOS)",
         profileTapHint = "Tap avatar to change photo",
         signOut = "Sign Out",
         customAppIcon = "Custom App Icon",
         profilePhoto = "Profile Photo",
         aouBranch = "AOU Branch",
         aouPrefix = "AOU",
-        cloudLabel = "Cloud",
-        demoLabel = "Demo",
+        cloudLabel = "Connected",
+        demoLabel = "Local",
         language = "Language",
         fontSizeLabel = "Font Size / Text Scale",
         manageAllLabel = "Manage All",
@@ -1618,4 +1813,117 @@ object LocalizationData {
         aouPortalsTitle = "AOU Portals Hub",
         aouSupportTitle = "AOU Technical & Campus Support"
     )
+
+    fun localizedPriority(priority: com.example.model.EmailPriority, strings: AppStrings): String = when (priority) {
+        com.example.model.EmailPriority.CRITICAL -> strings.priorityCritical
+        com.example.model.EmailPriority.HIGH -> strings.priorityHigh
+        com.example.model.EmailPriority.NORMAL -> strings.priorityNormal
+        com.example.model.EmailPriority.LOW -> strings.priorityLow
+    }
+
+    fun localizedEventType(type: com.example.model.EventType, strings: AppStrings): String {
+        if (!strings.isArabic) return when (type) {
+            com.example.model.EventType.LECTURE -> "Lecture"
+            com.example.model.EventType.QUIZ -> "Quiz"
+            com.example.model.EventType.ASSIGNMENT -> "Assignment"
+            com.example.model.EventType.MIDTERM -> "Midterm"
+            com.example.model.EventType.FINAL -> "Final Exam"
+            com.example.model.EventType.OFFICE_HOUR -> "Office Hour"
+            com.example.model.EventType.ALARM -> "Alarm"
+        }
+        return when (type) {
+            com.example.model.EventType.LECTURE -> "محاضرة"
+            com.example.model.EventType.QUIZ -> "اختبار قصير"
+            com.example.model.EventType.ASSIGNMENT -> "واجب"
+            com.example.model.EventType.MIDTERM -> "اختبار نصفي"
+            com.example.model.EventType.FINAL -> "اختبار نهائي"
+            com.example.model.EventType.OFFICE_HOUR -> "ساعة مكتبية"
+            com.example.model.EventType.ALARM -> "منبه"
+        }
+    }
+
+    fun localizedRingtone(id: String, fallback: String, strings: AppStrings): String {
+        if (!strings.isArabic) return fallback
+        return when (id) {
+            "crystal_chime" -> "رنين كريستالي"
+            "academic_bell" -> "جرس الجامعة"
+            "gentle_harp" -> "قيثارة هادئة"
+            "urgent_pulse" -> "نبض تنبيهي سريع"
+            "digital_radar" -> "رادار رقمي"
+            "soft_piano" -> "بيانو ناعم"
+            else -> fallback
+        }
+    }
+
+    fun localizedTextScale(option: com.example.model.TextScaleOption, strings: AppStrings): String {
+        if (!strings.isArabic) return option.label
+        return when (option) {
+            com.example.model.TextScaleOption.NORMAL -> "متوسط"
+            com.example.model.TextScaleOption.LARGE -> "كبير"
+            com.example.model.TextScaleOption.EXTRA_LARGE -> "كبير جداً"
+        }
+    }
+
+    fun localizedMajorName(major: com.example.model.AouMajor, strings: AppStrings): String {
+        if (!strings.isArabic) return major.name
+        return when (major.id) {
+            "cs" -> "علوم الحاسب"
+            "itc" -> "تقنية المعلومات والحوسبة"
+            "netsec" -> "الشبكات والأمن السيبراني"
+            "webdev" -> "تطوير الويب"
+            "compbiz" -> "الحوسبة والأعمال"
+            "acct_en" -> "إدارة الأعمال - المحاسبة (إنجليزي)"
+            "acct_ar" -> "إدارة الأعمال - المحاسبة (عربي)"
+            "mkt" -> "إدارة الأعمال - التسويق"
+            "sys_mgt" -> "إدارة الأعمال - النظم والإدارة"
+            "ell" -> "اللغة الإنجليزية وآدابها"
+            else -> major.name
+        }
+    }
+
+    fun localizedBranchName(branch: String, strings: AppStrings): String {
+        if (!strings.isArabic) return branch
+        return when (branch) {
+            "All Branches" -> "جميع الفروع"
+            "Riyadh" -> "الرياض"
+            "Jeddah" -> "جدة"
+            "Dammam" -> "الدمام"
+            "Madinah" -> "المدينة المنورة"
+            "Hail" -> "حائل"
+            "Al-Ahsa" -> "الأحساء"
+            "Kuwait" -> "الكويت"
+            "Egypt" -> "مصر"
+            "Jordan" -> "الأردن"
+            "Lebanon" -> "لبنان"
+            "Bahrain" -> "البحرين"
+            "Oman" -> "عُمان"
+            "Sudan" -> "السودان"
+            "Palestine" -> "فلسطين"
+            else -> branch
+        }
+    }
+
+    fun localizedSupportDept(dept: String, strings: AppStrings): String {
+        if (!strings.isArabic) return dept
+        return when (dept) {
+            "All" -> "الكل"
+            "Student Affairs" -> "شؤون الطلبة"
+            "IT Department" -> "قسم تقنية المعلومات"
+            "Admission & Registration" -> "القبول والتسجيل"
+            "Financial Department" -> "الشؤون المالية"
+            "Faculties & Units" -> "الكليات والوحدات"
+            "Technical Support" -> "الدعم الفني"
+            else -> dept
+        }
+    }
+
+    fun localizedMaterialKind(kind: com.example.model.CourseMaterialKind, strings: AppStrings): String {
+        if (!strings.isArabic) return kind.name.replace("_", " ")
+        return when (kind) {
+            com.example.model.CourseMaterialKind.LECTURE_SLIDES -> "شرائح المحاضرة"
+            com.example.model.CourseMaterialKind.ONLINE_LINK -> "رابط إلكتروني"
+            com.example.model.CourseMaterialKind.RECORDING -> "تسجيل صوتي"
+            com.example.model.CourseMaterialKind.ASSIGNMENT_BRIEF -> "ملف الواجب"
+        }
+    }
 }

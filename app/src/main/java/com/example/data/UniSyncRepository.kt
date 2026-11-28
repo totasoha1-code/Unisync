@@ -44,7 +44,7 @@ class UniSyncRepository(
 
     private fun requireUserId(): String =
         auth.currentUser?.uid
-            ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
+            ?: throw IllegalStateException("User must authenticate before accessing Firestore.")
 
     private fun <T> unwrapSnapshotFlow(
         path: String,

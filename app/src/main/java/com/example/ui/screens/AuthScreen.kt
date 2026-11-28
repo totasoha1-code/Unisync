@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,21 +21,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LaptopMac
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,37 +53,34 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import com.example.auth.MICROSOFT_ENTRA_CLIENT_ID
 import com.example.auth.launchMicrosoftEntraSignIn
-import com.example.auth.onGoogleSignInClicked
 import com.example.data.AppStrings
 import com.example.model.UserRole
 import com.example.ui.components.CompactUtilityBar
+import com.example.ui.components.PersonalDevSupportBadge
 import com.example.ui.components.PlatformDownloadsDialog
 import com.example.ui.components.UniSyncAppBadgeIcon
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthScreen(
     selectedRole: UserRole,
     onSelectRole: (UserRole) -> Unit,
     languageCode: String,
     onLanguageSelected: (String) -> Unit,
-    darkMode: Boolean,
-    onToggleDarkMode: () -> Unit,
-    isOnline: Boolean,
     strings: AppStrings,
-    onGoogleAuthSuccess: () -> Unit,
+    onMicrosoftConnected: () -> Unit,
+    onClearLocalData: () -> Unit,
     onEnterDemoMode: (UserRole) -> Unit
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember { CredentialManager.create(context) }
 
-    var isSigningIn by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var showDownloadsDialog by remember { mutableStateOf(false) }
     var showSupportDialog by remember { mutableStateOf(false) }
+    var showAppSupportDialog by remember { mutableStateOf(false) }
+    var showPrivacyDialog by remember { mutableStateOf(false) }
 
     val gradientBg = if (selectedRole == UserRole.STUDENT) {
         Brush.verticalGradient(
@@ -117,6 +113,7 @@ fun AuthScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Entry screen top bar strictly keeps ONLY Support (الدعم) and Language (اللغة)
             CompactUtilityBar(
                 languageCode = languageCode,
                 onLanguageSelected = onLanguageSelected,
@@ -126,7 +123,6 @@ fun AuthScreen(
 
             Spacer(Modifier.height(18.dp))
 
-            // Clean Brand Header: UniSync only (no AOU text attached directly under logo)
             UniSyncAppBadgeIcon(size = 68.dp)
             Spacer(Modifier.height(12.dp))
             Text(
@@ -165,7 +161,7 @@ fun AuthScreen(
                     )
                     Spacer(Modifier.height(12.dp))
 
-                    // Clear Student vs Instructor Role Selector
+                    // Role Selector: Student / Instructor
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -192,63 +188,38 @@ fun AuthScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(22.dp))
+                    Spacer(Modifier.height(20.dp))
 
-                    // Primary Google Sign-In Button
+                    // Primary Direct Entry / Demo Account Button
                     Button(
-                        onClick = {
-                            statusMessage = null
-                            isSigningIn = true
-                            onGoogleSignInClicked(
-                                context = context,
-                                credentialManager = credentialManager,
-                                onAuthSuccess = {
-                                    isSigningIn = false
-                                    onGoogleAuthSuccess()
-                                },
-                                onAuthError = { msg ->
-                                    isSigningIn = false
-                                    statusMessage = msg
-                                },
-                                scope = scope,
-                                onAuthCancelled = {
-                                    isSigningIn = false
-                                }
-                            )
-                        },
-                        enabled = !isSigningIn,
+                        onClick = { onEnterDemoMode(selectedRole) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(54.dp)
-                            .testTag("google_signin_button"),
+                            .testTag("demo_account_button"),
                         shape = MaterialTheme.shapes.medium
                     ) {
-                        if (isSigningIn) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(22.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(Icons.Default.AccountCircle, contentDescription = null)
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = strings.signInGoogle,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
+                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "${strings.tryDemoAccount} (${if (selectedRole == UserRole.STUDENT) strings.studentRole else strings.instructorRole})",
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
 
                     Spacer(Modifier.height(10.dp))
 
-                    // Microsoft / Outlook Entra ID Sign-In (preserving Client ID)
+                    // Optional & Non-Blocking Microsoft / Outlook Entra ID Connection
                     OutlinedButton(
                         onClick = {
                             val launched = launchMicrosoftEntraSignIn(context)
+                            if (launched) {
+                                onMicrosoftConnected()
+                            }
                             statusMessage = if (launched) {
-                                "Microsoft Entra ID OAuth started (Client: ${MICROSOFT_ENTRA_CLIENT_ID.take(8)}…). Sign in with Google as well for Firestore cloud sync."
+                                "${strings.msConnectStarted} (${MICROSOFT_ENTRA_CLIENT_ID.take(8)})"
                             } else {
-                                "No browser found for Microsoft Entra ID redirect. You can still use Google Sign-In or Demo Account."
+                                strings.msNoBrowser
                             }
                         },
                         modifier = Modifier
@@ -271,29 +242,6 @@ fun AuthScreen(
                         )
                     }
 
-                    Spacer(Modifier.height(12.dp))
-
-                    // Prominent Demo Account Button (Local Sandbox — Zero Firestore calls)
-                    Button(
-                        onClick = { onEnterDemoMode(selectedRole) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp)
-                            .testTag("demo_account_button"),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "${strings.tryDemoAccount} (${if (selectedRole == UserRole.STUDENT) strings.studentRole else strings.instructorRole})",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-
                     if (!statusMessage.isNullOrBlank()) {
                         Spacer(Modifier.height(12.dp))
                         Surface(
@@ -313,17 +261,46 @@ fun AuthScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            TextButton(
-                onClick = { showDownloadsDialog = true },
-                modifier = Modifier.testTag("platform_downloads_button")
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = strings.getAppsLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    textAlign = TextAlign.Center
-                )
+                TextButton(
+                    onClick = { showDownloadsDialog = true },
+                    modifier = Modifier.testTag("platform_downloads_button")
+                ) {
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = strings.getAppsLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                TextButton(
+                    onClick = { showAppSupportDialog = true },
+                    modifier = Modifier.testTag("auth_app_support_button")
+                ) {
+                    PersonalDevSupportBadge(size = 20.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = strings.appSupport,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+
+                TextButton(
+                    onClick = { showPrivacyDialog = true },
+                    modifier = Modifier.testTag("auth_privacy_policy_button")
+                ) {
+                    Icon(Icons.Default.PrivacyTip, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = strings.privacyPolicy,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
 
             Spacer(Modifier.height(14.dp))
@@ -334,7 +311,30 @@ fun AuthScreen(
         PlatformDownloadsDialog(strings = strings, onDismiss = { showDownloadsDialog = false })
     }
     if (showSupportDialog) {
-        AouSupportDirectoryDialog(strings = strings, onDismiss = { showSupportDialog = false })
+        AouSupportDirectoryDialog(
+            strings = strings,
+            onOpenAppSupport = {
+                showSupportDialog = false
+                showAppSupportDialog = true
+            },
+            onDismiss = { showSupportDialog = false }
+        )
+    }
+    if (showAppSupportDialog) {
+        AppSupportDialog(
+            strings = strings,
+            onDismiss = { showAppSupportDialog = false }
+        )
+    }
+    if (showPrivacyDialog) {
+        PrivacyPolicyDialog(
+            strings = strings,
+            onClearLocalData = {
+                onClearLocalData()
+                statusMessage = strings.localDataCleared
+            },
+            onDismiss = { showPrivacyDialog = false }
+        )
     }
 }
 

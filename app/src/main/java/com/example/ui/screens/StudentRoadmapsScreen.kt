@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.AouRoadmapsData
 import com.example.data.AppStrings
+import com.example.data.LocalizationData
 import com.example.model.CourseCategory
 import com.example.model.CourseCompletionStatus
 import com.example.model.RoadmapCourse
@@ -293,7 +294,7 @@ fun StudentRoadmapsScreen(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Top Title + Zoom Controls (0% - 200%, -, +, Slider, Reset)
+            // Top Title + Zoom Controls (-, Live %, +, Reset, Slider)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -317,22 +318,17 @@ fun StudentRoadmapsScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${strings.zoomLabel}: ${zoomPercent.roundToInt()}%",
+                            text = LocalizationData.localizedMajorName(activeMajor, strings),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.testTag("roadmap_zoom_percent_label")
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
-                        onClick = { applyZoomAround(0f) },
-                        modifier = Modifier.testTag("roadmap_zoom_zero_button")
-                    ) {
-                        Text("0%", style = MaterialTheme.typography.labelMedium)
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     IconButton(
                         onClick = { applyZoomAround(zoomPercent - 15f) },
                         modifier = Modifier
@@ -340,6 +336,19 @@ fun StudentRoadmapsScreen(
                             .testTag("roadmap_zoom_out_button")
                     ) {
                         Icon(Icons.Default.ZoomOut, contentDescription = strings.zoomLabel, modifier = Modifier.size(18.dp))
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.testTag("roadmap_zoom_percent_label")
+                    ) {
+                        Text(
+                            text = "${zoomPercent.roundToInt()}%",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
                     }
                     IconButton(
                         onClick = { applyZoomAround(zoomPercent + 15f) },
@@ -351,8 +360,8 @@ fun StudentRoadmapsScreen(
                     }
                     IconButton(
                         onClick = {
-                            zoomPercent = defaultZoomPercent
-                            panOffset = clampPan(Offset.Zero, zoomPercentToScale(defaultZoomPercent, fitScale))
+                            zoomPercent = 0f
+                            panOffset = clampPan(Offset.Zero, zoomPercentToScale(0f, fitScale))
                         },
                         modifier = Modifier
                             .size(40.dp)
@@ -387,7 +396,7 @@ fun StudentRoadmapsScreen(
                             highlightedCourseCode = null
                             onSelectMajor(major.id)
                         },
-                        label = { Text(major.name, maxLines = 1) },
+                        label = { Text(LocalizationData.localizedMajorName(major, strings), maxLines = 1) },
                         modifier = Modifier.testTag("major_chip_${major.id}")
                     )
                 }

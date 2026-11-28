@@ -94,6 +94,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,8 +117,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
+import com.example.data.AiService
 import com.example.data.AppStrings
+import com.example.data.LocalizationData
 import com.example.focus.FocusLockBridge
+import kotlinx.coroutines.launch
 import com.example.model.CalendarEvent
 import com.example.model.CourseMaterial
 import com.example.model.DirectChatMessage
@@ -271,6 +275,7 @@ internal fun AttachmentActionPickerRow(
     attachmentName: String,
     attachmentType: String,
     isRecording: Boolean,
+    strings: AppStrings = LocalizationData.stringsFor("en"),
     onPickImage: () -> Unit,
     onPickFile: () -> Unit,
     onToggleVoiceRecord: () -> Unit,
@@ -290,7 +295,7 @@ internal fun AttachmentActionPickerRow(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Attached ($attachmentType): $attachmentName",
+                        text = "${if (strings.isArabic) "مرفق" else "Attached"} ($attachmentType): $attachmentName",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.weight(1f),
@@ -300,7 +305,7 @@ internal fun AttachmentActionPickerRow(
                     IconButton(onClick = onClearAttachment, modifier = Modifier.size(24.dp)) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Remove attachment",
+                            contentDescription = strings.deleteLabel,
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(15.dp)
                         )
@@ -317,17 +322,17 @@ internal fun AttachmentActionPickerRow(
                 onClick = onPickImage,
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Default.Image, contentDescription = "Attach image", modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.Image, contentDescription = strings.imageLabel, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Image", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(strings.imageLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
             OutlinedButton(
                 onClick = onPickFile,
                 modifier = Modifier.weight(1f)
             ) {
-                Icon(Icons.Default.AttachFile, contentDescription = "Attach file", modifier = Modifier.size(15.dp))
+                Icon(Icons.Default.AttachFile, contentDescription = strings.fileLabel, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("File", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(strings.fileLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
             OutlinedButton(
                 onClick = onToggleVoiceRecord,
@@ -340,11 +345,11 @@ internal fun AttachmentActionPickerRow(
             ) {
                 Icon(
                     if (isRecording) Icons.Default.Stop else Icons.Default.Mic,
-                    contentDescription = "Record audio",
+                    contentDescription = strings.audioLabel,
                     modifier = Modifier.size(15.dp)
                 )
                 Spacer(Modifier.width(4.dp))
-                Text(if (isRecording) "Stop" else "Audio", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(if (isRecording) strings.stopLabel else strings.audioLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
     }
@@ -374,7 +379,8 @@ fun StudentHomeScreen(
             NextUpCountdownCard(
                 events = events,
                 currentTimeMillis = currentTimeMillis,
-                sectionTitle = strings.nextUp
+                sectionTitle = strings.nextUp,
+                strings = strings
             )
         }
 
@@ -418,7 +424,11 @@ fun StudentHomeScreen(
 
                     if (upcomingAlarms.isEmpty()) {
                         Text(
-                            text = "All academic deadlines synced. Tap Manage All to create events or smart alarms.",
+                            text = if (strings.isArabic) {
+                                "تمت مزامنة المواعيد الدراسية. اضغط إدارة الكل لإنشاء أحداث أو منبهات."
+                            } else {
+                                "All academic deadlines synced. Tap Manage All to create events or smart alarms."
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -449,7 +459,7 @@ fun StudentHomeScreen(
                                     }
                                     Icon(
                                         Icons.Default.NotificationsActive,
-                                        contentDescription = "Alarm active",
+                                        contentDescription = strings.alarmEnabledLabel,
                                         tint = MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.size(16.dp)
                                     )
@@ -468,20 +478,29 @@ fun StudentHomeScreen(
 @Composable
 fun StudentInboxScreen(
     inboxState: UiState<List<InboxEmail>>,
-    analyzingEmailId: String?,
+    readEmailIds: Set<String>,
     isRecordingAudio: Boolean,
     playingAudioId: String?,
     strings: AppStrings,
-    onSummarizeAi: (InboxEmail) -> Unit,
+    onMarkEmailRead: (String) -> Unit,
+    onTranslateAndSuggestReply: suspend (InboxEmail) -> Result<AiService.EmailTranslationAndReply>,
+    onReplyToEmail: (InboxEmail, String) -> Unit,
     onAddDeadlineToCalendar: (InboxEmail) -> Unit,
     onComposeEmail: (String, String, String, String, EmailPriority, String, String, String) -> Unit,
     onStartAudioRecord: () -> Boolean,
     onStopAudioRecord: () -> VoiceNoteItem?,
     onTogglePlayAudio: (String, String) -> Unit
 ) {
+    val scope = rememberCoroutineScope()
     var showCompose by remember { mutableStateOf(false) }
     var priorityFilter by remember { mutableStateOf<EmailPriority?>(null) }
     var criticalFirst by remember { mutableStateOf(true) }
+    var openedEmail by remember { mutableStateOf<InboxEmail?>(null) }
+
+    var isTranslating by remember { mutableStateOf(false) }
+    var translationResult by remember { mutableStateOf<AiService.EmailTranslationAndReply?>(null) }
+    var translationError by remember { mutableStateOf<String?>(null) }
+    var replyDraft by remember { mutableStateOf("") }
 
     val rawEmails = (inboxState as? UiState.Success)?.data.orEmpty()
     val emails = remember(rawEmails, priorityFilter, criticalFirst) {
@@ -523,7 +542,7 @@ fun StudentInboxScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Filter & sort by priority · AI summary & deadline sync",
+                    text = strings.tapToOpenEmail,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -532,6 +551,7 @@ fun StudentInboxScreen(
                     selectedFilter = priorityFilter,
                     criticalFirst = criticalFirst,
                     allLabel = strings.allLabel,
+                    strings = strings,
                     onSelectFilter = { priorityFilter = it },
                     onToggleSort = { criticalFirst = !criticalFirst }
                 )
@@ -548,105 +568,80 @@ fun StudentInboxScreen(
                     Text(inboxState.message, color = MaterialTheme.colorScheme.error)
                 }
             } else {
+                // Clean scannable cards: Priority + Read/Unread status + Course Code + Title ONLY
                 items(emails, key = { it.id }) { email ->
                     val prio = safeEnumValue(email.priority, EmailPriority.NORMAL)
+                    val isRead = email.answered || email.id in readEmailIds
+                    val statusLabel = when {
+                        email.answered -> strings.repliedBadge
+                        isRead -> strings.readBadge
+                        else -> strings.unreadBadge
+                    }
+
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable {
+                                onMarkEmailRead(email.id)
+                                openedEmail = email
+                                translationResult = null
+                                translationError = null
+                                replyDraft = email.replyText ?: ""
+                            }
+                            .testTag("student_email_card_${email.id}"),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        border = BorderStroke(
+                            width = if (!isRead) 1.5.dp else 1.dp,
+                            color = if (!isRead) MaterialTheme.colorScheme.primary.copy(alpha = 0.6f) else MaterialTheme.colorScheme.outlineVariant
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (!isRead) 2.dp else 1.dp)
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PriorityBadge(priority = prio)
+                                    PriorityBadge(priority = prio, strings = strings)
                                     Text(
                                         text = email.courseCode,
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.tertiary
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
-                                Text(
-                                    text = email.senderName,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (!isRead) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                ) {
+                                    Text(
+                                        text = statusLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (!isRead) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
                             }
 
                             Text(
                                 text = email.subject,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (!isRead) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                text = email.body,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            AttachmentPreviewBlock(
-                                attachmentName = email.attachmentName,
-                                attachmentUri = email.attachmentUri,
-                                attachmentType = email.attachmentType,
-                                itemId = "email_${email.id}",
-                                playingAudioId = playingAudioId,
-                                onToggleAudio = onTogglePlayAudio
-                            )
-
-                            if (!email.aiSummary.isNullOrBlank()) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.tertiaryContainer
-                                ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
-                                        Text(
-                                            text = "AI Summary: ${email.aiSummary}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                                        )
-                                        if (!email.extractedDeadline.isNullOrBlank()) {
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(
-                                                text = "Deadline: ${email.extractedDeadline}",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = { onSummarizeAi(email) },
-                                    enabled = analyzingEmailId != email.id,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    if (analyzingEmailId == email.id) {
-                                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    }
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(strings.summarizeAi, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-
-                                Button(
-                                    onClick = { onAddDeadlineToCalendar(email) },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Sync Alarm", maxLines = 1)
-                                }
-                            }
                         }
                     }
                 }
@@ -655,10 +650,162 @@ fun StudentInboxScreen(
         }
     }
 
+    // Email Detail Modal with ONE combined Translate & Suggest Reply button + editable reply
+    openedEmail?.let { email ->
+        val prio = safeEnumValue(email.priority, EmailPriority.NORMAL)
+        AlertDialog(
+            onDismissRequest = { openedEmail = null },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PriorityBadge(priority = prio, strings = strings)
+                        Text(
+                            text = email.courseCode,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    Text(email.subject, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = email.senderName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = email.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    AttachmentPreviewBlock(
+                        attachmentName = email.attachmentName,
+                        attachmentUri = email.attachmentUri,
+                        attachmentType = email.attachmentType,
+                        itemId = "email_${email.id}",
+                        playingAudioId = playingAudioId,
+                        onToggleAudio = onTogglePlayAudio
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { onAddDeadlineToCalendar(email) },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(strings.syncAlarmLabel, maxLines = 1)
+                        }
+                    }
+
+                    // ONLY ONE combined AI button inside opened email
+                    Button(
+                        onClick = {
+                            translationError = null
+                            isTranslating = true
+                            scope.launch {
+                                val res = onTranslateAndSuggestReply(email)
+                                isTranslating = false
+                                res.onSuccess { result ->
+                                    translationResult = result
+                                    if (result.suggestedReply.isNotBlank()) {
+                                        replyDraft = result.suggestedReply
+                                    }
+                                }.onFailure { err ->
+                                    translationError = err.message ?: "Translation unavailable"
+                                }
+                            }
+                        },
+                        enabled = !isTranslating,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("student_translate_suggest_reply_button")
+                    ) {
+                        if (isTranslating) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        } else {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isTranslating) strings.translatingLabel else strings.translateAndSuggest, maxLines = 1)
+                    }
+
+                    if (!translationError.isNullOrBlank()) {
+                        Text(
+                            text = translationError.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+
+                    translationResult?.let { tr ->
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = strings.translatedHeading,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(tr.translatedText, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = replyDraft,
+                        onValueChange = { replyDraft = it },
+                        label = { Text(strings.suggestedReplyHeading) },
+                        minLines = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("student_email_reply_input")
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (replyDraft.isNotBlank()) {
+                            onReplyToEmail(email, replyDraft.trim())
+                            openedEmail = null
+                        }
+                    },
+                    enabled = replyDraft.isNotBlank(),
+                    modifier = Modifier.testTag("student_send_email_reply_button")
+                ) {
+                    Text(strings.sendReplyLabel)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { openedEmail = null }) { Text(strings.closeLabel) }
+            }
+        )
+    }
+
     if (showCompose) {
         ComposeEmailDialog(
-            recipientLabel = "Instructor / Faculty Name",
+            recipientLabel = if (strings.isArabic) "اسم عضو هيئة التدريس" else "Instructor / Faculty Name",
             isRecordingAudio = isRecordingAudio,
+            strings = strings,
             onStartAudioRecord = onStartAudioRecord,
             onStopAudioRecord = onStopAudioRecord,
             onDismiss = { showCompose = false },
@@ -674,6 +821,7 @@ fun StudentInboxScreen(
 fun ComposeEmailDialog(
     recipientLabel: String,
     isRecordingAudio: Boolean = false,
+    strings: AppStrings = LocalizationData.stringsFor("en"),
     onStartAudioRecord: () -> Boolean = { false },
     onStopAudioRecord: () -> VoiceNoteItem? = { null },
     onDismiss: () -> Unit,
@@ -721,7 +869,7 @@ fun ComposeEmailDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Compose Academic Email") },
+        title = { Text(strings.composeEmail) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -737,21 +885,21 @@ fun ComposeEmailDialog(
                 OutlinedTextField(
                     value = courseCode,
                     onValueChange = { courseCode = it },
-                    label = { Text("Course Code") },
+                    label = { Text(strings.courseLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = subject,
                     onValueChange = { subject = it },
-                    label = { Text("Subject") },
+                    label = { Text(strings.subjectLabel) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = body,
                     onValueChange = { body = it },
-                    label = { Text("Message") },
+                    label = { Text(strings.messageLabel) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -763,7 +911,7 @@ fun ComposeEmailDialog(
                         FilterChip(
                             selected = priority == p,
                             onClick = { priority = p },
-                            label = { Text(p.name) }
+                            label = { Text(LocalizationData.localizedPriority(p, strings)) }
                         )
                     }
                 }
@@ -771,6 +919,7 @@ fun ComposeEmailDialog(
                     attachmentName = attachmentName,
                     attachmentType = attachmentType,
                     isRecording = isRecordingAudio,
+                    strings = strings,
                     onPickImage = {
                         imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
@@ -806,7 +955,7 @@ fun ComposeEmailDialog(
                 onClick = {
                     if (subject.isNotBlank() && body.isNotBlank()) {
                         onSend(
-                            recipient.ifBlank { "AOU Faculty" },
+                            recipient.ifBlank { if (strings.isArabic) "هيئة التدريس" else "AOU Faculty" },
                             courseCode,
                             subject,
                             body,
@@ -818,11 +967,11 @@ fun ComposeEmailDialog(
                     }
                 }
             ) {
-                Text("Send")
+                Text(strings.sendLabel)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(strings.cancelLabel) }
         }
     )
 }
@@ -890,7 +1039,7 @@ fun StudentPomodoroScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Completed sessions today: ${pomodoroState.completedSessions}",
+                text = "${strings.completedSessionsLabel}: ${pomodoroState.completedSessions}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -905,13 +1054,23 @@ fun StudentPomodoroScreen(
                 FilterChip(
                     selected = character == PomodoroCharacter.GIRL,
                     onClick = { onSelectCharacter(PomodoroCharacter.GIRL) },
-                    label = { Text("${strings.girlCompanion} (Sky Dress)") },
+                    label = {
+                        Text(
+                            text = if (strings.isArabic) "${strings.girlCompanion} (فستان سماوي)" else "${strings.girlCompanion} (Sky Dress)",
+                            maxLines = 1
+                        )
+                    },
                     modifier = Modifier.weight(1f).testTag("character_girl_chip")
                 )
                 FilterChip(
                     selected = character == PomodoroCharacter.BOY,
                     onClick = { onSelectCharacter(PomodoroCharacter.BOY) },
-                    label = { Text("${strings.boyCompanion} (Blue & Purple)") },
+                    label = {
+                        Text(
+                            text = if (strings.isArabic) "${strings.boyCompanion} (أزرق وبنفسجي)" else "${strings.boyCompanion} (Blue & Purple)",
+                            maxLines = 1
+                        )
+                    },
                     modifier = Modifier.weight(1f).testTag("character_boy_chip")
                 )
             }
@@ -941,9 +1100,9 @@ fun StudentPomodoroScreen(
                             )
                             Text(
                                 text = when {
-                                    pomodoroState.isRunning && pomodoroState.isFocusPhase -> "Studying hard..."
-                                    pomodoroState.isRunning && !pomodoroState.isFocusPhase -> "Break sip & rest!"
-                                    else -> "Ready to focus"
+                                    pomodoroState.isRunning && pomodoroState.isFocusPhase -> strings.studyingHardLabel
+                                    pomodoroState.isRunning && !pomodoroState.isFocusPhase -> strings.breakRestLabel
+                                    else -> strings.readyToFocusLabel
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.tertiary
@@ -995,11 +1154,12 @@ fun StudentPomodoroScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        val minUnit = if (strings.isArabic) "د" else "m"
                         listOf(25 to 5, 50 to 10, 15 to 3).forEach { (f, b) ->
                             FilterChip(
                                 selected = pomodoroState.focusMinutes == f,
                                 onClick = { onSelectPreset(f, b) },
-                                label = { Text("${f}m / ${b}m") },
+                                label = { Text("${f}$minUnit / ${b}$minUnit") },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -1042,7 +1202,10 @@ fun StudentPomodoroScreen(
                         ) {
                             Icon(Icons.Default.Lock, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
-                            Text("Enter Full-Screen App Lock")
+                            Text(
+                                if (strings.isArabic) "الدخول لوضع قفل التركيز الكامل"
+                                else "Enter Full-Screen App Lock"
+                            )
                         }
                     }
                 }
@@ -1065,7 +1228,7 @@ fun StudentPomodoroScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Icon(
                                 Icons.Default.EmojiEvents,
                                 contentDescription = null,
@@ -1073,14 +1236,14 @@ fun StudentPomodoroScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("30-Minute Milestone Rewards", style = MaterialTheme.typography.titleMedium)
+                            Text(strings.milestoneRewardsTitle, style = MaterialTheme.typography.titleMedium)
                         }
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                text = "$milestoneCount Badge${if (milestoneCount == 1) "" else "s"}",
+                                text = if (strings.isArabic) "$milestoneCount شارة" else "$milestoneCount Badge${if (milestoneCount == 1) "" else "s"}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1099,7 +1262,11 @@ fun StudentPomodoroScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Milestone Unlocked: ${pomodoroState.latestMilestoneReached} focused minutes completed! Keep going!",
+                                    text = if (strings.isArabic) {
+                                        "تم فتح إنجاز: أكملت ${pomodoroState.latestMilestoneReached} دقيقة تركيز! واصل التقدم!"
+                                    } else {
+                                        "Milestone Unlocked: ${pomodoroState.latestMilestoneReached} focused minutes completed! Keep going!"
+                                    },
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.weight(1f)
@@ -1110,7 +1277,7 @@ fun StudentPomodoroScreen(
                                 ) {
                                     Icon(
                                         Icons.Default.Close,
-                                        contentDescription = "Dismiss milestone reward",
+                                        contentDescription = strings.closeLabel,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -1119,7 +1286,11 @@ fun StudentPomodoroScreen(
                     }
 
                     Text(
-                        text = "Cumulative deep focus: $focusedStudyMinutes min · ${30 - minutesIntoCurrentMilestone} min until next reward",
+                        text = if (strings.isArabic) {
+                            "إجمالي التركيز العميق: $focusedStudyMinutes د · متبقي ${30 - minutesIntoCurrentMilestone} د للمكافأة القادمة"
+                        } else {
+                            "Cumulative deep focus: $focusedStudyMinutes min · ${30 - minutesIntoCurrentMilestone} min until next reward"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1151,7 +1322,10 @@ fun StudentPomodoroScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Focus Lock & Device Permissions", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (strings.isArabic) "قفل التركيز وأذونات الجهاز" else "Focus Lock & Device Permissions",
+                            style = MaterialTheme.typography.titleMedium
+                        )
                     }
 
                     Row(
@@ -1168,9 +1342,16 @@ fun StudentPomodoroScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Column {
-                                Text("Overlay, Pop-up & Alarm Alerts", style = MaterialTheme.typography.labelLarge)
                                 Text(
-                                    text = if (platformState.alertsGranted) "Alerts Active" else "Alerts Needed",
+                                    if (strings.isArabic) "تنبيهات المنبه والظهور العلوي" else "Overlay, Pop-up & Alarm Alerts",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                                Text(
+                                    text = if (platformState.alertsGranted) {
+                                        if (strings.isArabic) "التنبيهات مفعلة" else "Alerts Active"
+                                    } else {
+                                        if (strings.isArabic) "يلزم تفعيل التنبيهات" else "Alerts Needed"
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1187,7 +1368,7 @@ fun StudentPomodoroScreen(
                                 },
                                 modifier = Modifier.testTag("grant_pomodoro_alerts_button")
                             ) {
-                                Text("Enable Alerts")
+                                Text(if (strings.isArabic) "تفعيل التنبيهات" else "Enable Alerts")
                             }
                         } else if (!platformState.overlayHookGranted) {
                             OutlinedButton(
@@ -1198,7 +1379,7 @@ fun StudentPomodoroScreen(
                                 },
                                 modifier = Modifier.testTag("grant_pomodoro_overlay_hook_button")
                             ) {
-                                Text("Overlay Hook")
+                                Text(if (strings.isArabic) "إذن الظهور" else "Overlay Hook")
                             }
                         }
                     }
@@ -1215,9 +1396,12 @@ fun StudentPomodoroScreen(
                         )
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Photos & Files Permission", style = MaterialTheme.typography.labelLarge)
                             Text(
-                                text = "Android Photo Picker & Document SAF Ready",
+                                if (strings.isArabic) "أذونات الصور والملفات" else "Photos & Files Permission",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                text = if (strings.isArabic) "منتقي الصور الآمن والمستندات جاهز" else "Android Photo Picker & Document SAF Ready",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1292,7 +1476,7 @@ fun StudentPomodoroScreen(
                             color = SoftOffWhite.copy(alpha = 0.10f)
                         ) {
                             Text(
-                                text = "Distractions blocked: ${pomodoroState.distractionAttemptsBlocked}",
+                                text = if (strings.isArabic) "محاولات التشتيت المحجوبة: ${pomodoroState.distractionAttemptsBlocked}" else "Distractions blocked: ${pomodoroState.distractionAttemptsBlocked}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = SoftOffWhite,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1303,7 +1487,7 @@ fun StudentPomodoroScreen(
                             color = SoftOffWhite.copy(alpha = 0.10f)
                         ) {
                             Text(
-                                text = "Milestone: $minutesIntoCurrentMilestone/30m",
+                                text = if (strings.isArabic) "الإنجاز: $minutesIntoCurrentMilestone/30 د" else "Milestone: $minutesIntoCurrentMilestone/30m",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = StudentSoftSkyBlue,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -1335,7 +1519,7 @@ fun StudentPomodoroScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = onDismissFocusExitWarning) {
-                                    Text("OK", color = SoftOffWhite)
+                                    Text(strings.okLabel, color = SoftOffWhite)
                                 }
                             }
                         }
@@ -1368,7 +1552,7 @@ fun StudentPomodoroScreen(
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                text = "Deep Focus Session",
+                                text = strings.deepFocusSessionLabel,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = StudentSoftSkyBlue
                             )
@@ -1429,6 +1613,7 @@ fun StudentChatScreen(
                     defaultPeerName = "Dr. Tariq Al-Mansoor",
                     isRecordingAudio = isRecordingAudio,
                     playingAudioId = playingAudioId,
+                    strings = strings,
                     onSendMessage = onSendDirectChat,
                     onStartAudioRecord = onStartAudioRecord,
                     onStopAudioRecord = onStopAudioRecord,
@@ -1441,6 +1626,7 @@ fun StudentChatScreen(
                     displayName = displayName,
                     isRecordingAudio = isRecordingAudio,
                     playingAudioId = playingAudioId,
+                    strings = strings,
                     onSendMessage = onSendGeneralChat,
                     onDeleteMessage = onDeleteGeneralChat,
                     onStartAudioRecord = onStartAudioRecord,
@@ -1460,6 +1646,7 @@ private fun GeneralStudentChatTab(
     displayName: String,
     isRecordingAudio: Boolean,
     playingAudioId: String?,
+    strings: AppStrings,
     onSendMessage: (String, String, String, String, String, String) -> Unit,
     onDeleteMessage: (String) -> Unit,
     onStartAudioRecord: () -> Boolean,
@@ -1510,7 +1697,11 @@ private fun GeneralStudentChatTab(
             color = MaterialTheme.colorScheme.tertiaryContainer
         ) {
             Text(
-                text = "AOU General Student Community Chat · Respectful Academic Peers",
+                text = if (strings.isArabic) {
+                    "شات مجتمع طلبة الجامعة العربية المفتوحة · نقاش أكاديمي محترم"
+                } else {
+                    "AOU General Student Community Chat · Respectful Academic Peers"
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.fillMaxWidth().padding(10.dp)
@@ -1526,10 +1717,11 @@ private fun GeneralStudentChatTab(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             courseTags.forEach { tag ->
+                val tagLabel = if (tag == "General" && strings.isArabic) "عام" else tag
                 FilterChip(
                     selected = selectedTag == tag,
                     onClick = { selectedTag = tag },
-                    label = { Text(tag, maxLines = 1) }
+                    label = { Text(tagLabel, maxLines = 1) }
                 )
             }
         }
@@ -1567,8 +1759,9 @@ private fun GeneralStudentChatTab(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    val youLabel = if (strings.isArabic) "أنت" else "You"
                                     Text(
-                                        text = "${if (isMine) "You" else msg.authorName} · AOU ${msg.authorBranch} · ${msg.courseTag}",
+                                        text = "${if (isMine) youLabel else msg.authorName} · ${strings.aouPrefix} ${LocalizationData.localizedBranchName(msg.authorBranch, strings)} · ${msg.courseTag}",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = if (isMine) {
                                             MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
@@ -1584,7 +1777,7 @@ private fun GeneralStudentChatTab(
                                         ) {
                                             Icon(
                                                 Icons.Default.Delete,
-                                                contentDescription = "Delete message",
+                                                contentDescription = strings.deleteLabel,
                                                 tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -1619,6 +1812,7 @@ private fun GeneralStudentChatTab(
             attachmentName = pendingName,
             attachmentType = pendingType,
             isRecording = isRecordingAudio,
+            strings = strings,
             onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onPickFile = { filePicker.launch(arrayOf("*/*")) },
             onToggleVoiceRecord = {
@@ -1651,7 +1845,13 @@ private fun GeneralStudentChatTab(
             OutlinedTextField(
                 value = inputText,
                 onValueChange = { inputText = it },
-                placeholder = { Text("Message AOU students ($selectedTag)...") },
+                placeholder = {
+                    val shownTag = if (selectedTag == "General" && strings.isArabic) "عام" else selectedTag
+                    Text(
+                        if (strings.isArabic) "راسل طلبة الجامعة ($shownTag)..."
+                        else "Message AOU students ($selectedTag)..."
+                    )
+                },
                 modifier = Modifier.weight(1f).testTag("general_chat_input"),
                 maxLines = 2
             )
@@ -1676,7 +1876,7 @@ private fun GeneralStudentChatTab(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "Send to general chat",
+                    contentDescription = strings.sendLabel,
                     tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
@@ -1691,35 +1891,29 @@ fun StudentHubScreen(
     mindMapState: UiState<MindMapResult>?,
     flashcardsState: UiState<List<FlashcardItem>>?,
     studyVisualState: UiState<Bitmap>?,
-    forumState: UiState<List<ForumPost>>,
     personalMaterialsState: UiState<List<PersonalMaterial>>,
     courseMaterialsState: UiState<List<CourseMaterial>>,
     voiceNotes: List<VoiceNoteItem>,
     isRecordingVoice: Boolean,
     playingVoiceNoteId: String?,
     transcribingNoteId: String?,
-    displayName: String,
     strings: AppStrings,
     onSendTutorPrompt: (String) -> Unit,
     onGenerateMindMap: (String) -> Unit,
     onGenerateFlashcards: (String) -> Unit,
     onGenerateStudyVisual: (String) -> Unit,
-    onCreateForumPost: (String, String, String, String, String, String, String) -> Unit,
-    onReplyForumPost: (ForumPost, String) -> Unit,
     onAddPersonalMaterial: (String, String, String, String, PersonalMaterialType) -> Unit,
     onDeletePersonalMaterial: (String) -> Unit,
     onStartVoiceRecord: () -> Boolean,
     onStopVoiceRecord: () -> VoiceNoteItem?,
     onToggleVoicePlay: (VoiceNoteItem) -> Unit,
-    onToggleAudioPath: (String, String) -> Unit,
     onTranscribeVoiceNote: (VoiceNoteItem) -> Unit,
     onDeleteVoiceNote: (VoiceNoteItem) -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf(
         strings.studyAiBooksTab,
-        strings.voiceNotes,
-        strings.freshmenForum
+        strings.voiceNotes
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1737,11 +1931,7 @@ fun StudentHubScreen(
                     label = { Text(label, maxLines = 1) },
                     leadingIcon = {
                         Icon(
-                            when (idx) {
-                                0 -> Icons.Default.AutoAwesome
-                                1 -> Icons.Default.Mic
-                                else -> Icons.Default.Forum
-                            },
+                            if (idx == 0) Icons.Default.AutoAwesome else Icons.Default.Mic,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
@@ -1768,27 +1958,17 @@ fun StudentHubScreen(
                     onAddPersonalMaterial = onAddPersonalMaterial,
                     onDeletePersonalMaterial = onDeletePersonalMaterial
                 )
-                1 -> VoiceNotesTab(
+                else -> VoiceNotesTab(
                     voiceNotes = voiceNotes,
                     isRecording = isRecordingVoice,
                     playingId = playingVoiceNoteId,
                     transcribingNoteId = transcribingNoteId,
+                    strings = strings,
                     onStartRecord = { onStartVoiceRecord() },
                     onStopRecord = { onStopVoiceRecord() },
                     onTogglePlay = onToggleVoicePlay,
                     onTranscribe = onTranscribeVoiceNote,
                     onDelete = onDeleteVoiceNote
-                )
-                2 -> FreshmenForumTab(
-                    forumState = forumState,
-                    displayName = displayName,
-                    isRecordingAudio = isRecordingVoice,
-                    playingAudioId = playingVoiceNoteId,
-                    onCreatePost = onCreateForumPost,
-                    onReply = onReplyForumPost,
-                    onStartAudioRecord = onStartVoiceRecord,
-                    onStopAudioRecord = onStopVoiceRecord,
-                    onTogglePlayAudio = onToggleAudioPath
                 )
             }
         }
@@ -1864,7 +2044,7 @@ private fun UnifiedStudyHubTab(
                     }
                     Icon(
                         if (showMaterialsDrawer) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = if (showMaterialsDrawer) "Collapse materials" else "Expand materials",
+                        contentDescription = if (showMaterialsDrawer) strings.closeLabel else strings.openLabel,
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -1873,14 +2053,14 @@ private fun UnifiedStudyHubTab(
                     OutlinedTextField(
                         value = noteTitle,
                         onValueChange = { noteTitle = it },
-                        label = { Text("Note / Book Title") },
+                        label = { Text(if (strings.isArabic) "عنوان الكتاب أو الملاحظة" else "Note / Book Title") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = noteBody,
                         onValueChange = { noteBody = it },
-                        label = { Text("Paste book excerpt or write study notes...") },
+                        label = { Text(if (strings.isArabic) "الصق نص الكتاب أو اكتب ملاحظاتك الدراسية..." else "Paste book excerpt or write study notes...") },
                         minLines = 2,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -1892,7 +2072,7 @@ private fun UnifiedStudyHubTab(
                             onClick = {
                                 if (noteTitle.isNotBlank() || noteBody.isNotBlank()) {
                                     onAddPersonalMaterial(
-                                        noteTitle.trim().ifBlank { "Study Note" },
+                                        noteTitle.trim().ifBlank { if (strings.isArabic) "ملاحظة دراسية" else "Study Note" },
                                         noteBody.trim(),
                                         "",
                                         "",
@@ -1907,7 +2087,7 @@ private fun UnifiedStudyHubTab(
                         ) {
                             Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Save Note", style = MaterialTheme.typography.labelSmall)
+                            Text(strings.saveNoteLabel, style = MaterialTheme.typography.labelSmall)
                         }
                         OutlinedButton(
                             onClick = { filePicker.launch(arrayOf("*/*")) },
@@ -1915,7 +2095,7 @@ private fun UnifiedStudyHubTab(
                         ) {
                             Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Upload Book/File", style = MaterialTheme.typography.labelSmall)
+                            Text(strings.uploadBookLabel, style = MaterialTheme.typography.labelSmall)
                         }
                     }
 
@@ -1924,7 +2104,11 @@ private fun UnifiedStudyHubTab(
                             Icon(Icons.Default.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = "Add study notes, upload a PDF/TXT book, or transcribe a voice memo to unlock book-grounded AI.",
+                                text = if (strings.isArabic) {
+                                    "أضف ملاحظاتك أو ارفع ملف PDF/TXT أو فرّغ تسجيلاً صوتياً لتفعيل الذكاء الاصطناعي من كتبك فقط."
+                                } else {
+                                    "Add study notes, upload a PDF/TXT book, or transcribe a voice memo to unlock book-grounded AI."
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1947,7 +2131,7 @@ private fun UnifiedStudyHubTab(
                                         }
                                     }
                                     IconButton(onClick = { onDeletePersonalMaterial(mat.id) }, modifier = Modifier.size(28.dp)) {
-                                        Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.Delete, contentDescription = strings.deleteLabel, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -2016,21 +2200,21 @@ private fun UnifiedStudyHubTab(
             // Generated Mind Map Card
             if (mindMapState != null) {
                 item {
-                    MindMapResultCard(state = mindMapState)
+                    MindMapResultCard(state = mindMapState, strings = strings)
                 }
             }
 
             // Generated Interactive Flashcards Card
             if (flashcardsState != null) {
                 item {
-                    FlashcardsCarouselCard(state = flashcardsState)
+                    FlashcardsCarouselCard(state = flashcardsState, strings = strings)
                 }
             }
 
             // Generated Study Diagram Visual
             if (studyVisualState != null) {
                 item {
-                    StudyVisualResultCard(state = studyVisualState)
+                    StudyVisualResultCard(state = studyVisualState, strings = strings)
                 }
             }
 
@@ -2086,7 +2270,7 @@ private fun UnifiedStudyHubTab(
                 if (tutorStreaming) {
                     CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                 } else {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.onPrimary)
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = strings.sendLabel, tint = MaterialTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -2094,7 +2278,7 @@ private fun UnifiedStudyHubTab(
 }
 
 @Composable
-private fun MindMapResultCard(state: UiState<MindMapResult>) {
+private fun MindMapResultCard(state: UiState<MindMapResult>, strings: AppStrings) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -2104,7 +2288,7 @@ private fun MindMapResultCard(state: UiState<MindMapResult>) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.AccountTree, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Book Mind Map", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(strings.mindMapLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             when (state) {
                 is UiState.Loading -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -2150,7 +2334,7 @@ private fun MindMapResultCard(state: UiState<MindMapResult>) {
 }
 
 @Composable
-private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
+private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>, strings: AppStrings) {
     var currentIndex by remember(state) { mutableIntStateOf(0) }
     var showAnswer by remember(state) { mutableStateOf(false) }
 
@@ -2163,7 +2347,7 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Quiz, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Interactive Flashcards", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(strings.flashcardsLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             when (state) {
                 is UiState.Loading -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -2171,7 +2355,10 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
                 is UiState.Success -> {
                     val items = state.data
                     if (items.isEmpty()) {
-                        Text("No flashcards extracted.", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            if (strings.isArabic) "لم يتم استخراج بطاقات مراجعة." else "No flashcards extracted.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     } else {
                         val safeIdx = currentIndex.coerceIn(0, items.lastIndex)
                         val card = items[safeIdx]
@@ -2187,7 +2374,11 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = if (showAnswer) "ANSWER (${safeIdx + 1}/${items.size})" else "QUESTION (${safeIdx + 1}/${items.size}) · Tap to flip",
+                                    text = if (showAnswer) {
+                                        if (strings.isArabic) "الإجابة (${safeIdx + 1}/${items.size})" else "ANSWER (${safeIdx + 1}/${items.size})"
+                                    } else {
+                                        if (strings.isArabic) "السؤال (${safeIdx + 1}/${items.size}) · اضغط للقلب" else "QUESTION (${safeIdx + 1}/${items.size}) · Tap to flip"
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -2208,9 +2399,9 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
                                     showAnswer = false
                                 },
                                 enabled = safeIdx > 0
-                            ) { Text("Prev") }
+                            ) { Text(strings.prevLabel) }
                             TextButton(onClick = { showAnswer = !showAnswer }) {
-                                Text(if (showAnswer) "Show Question" else "Reveal Answer")
+                                Text(if (showAnswer) strings.showQuestionLabel else strings.revealAnswerLabel)
                             }
                             TextButton(
                                 onClick = {
@@ -2218,7 +2409,7 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
                                     showAnswer = false
                                 },
                                 enabled = safeIdx < items.lastIndex
-                            ) { Text("Next") }
+                            ) { Text(strings.nextLabel) }
                         }
                     }
                 }
@@ -2228,7 +2419,7 @@ private fun FlashcardsCarouselCard(state: UiState<List<FlashcardItem>>) {
 }
 
 @Composable
-private fun StudyVisualResultCard(state: UiState<Bitmap>) {
+private fun StudyVisualResultCard(state: UiState<Bitmap>, strings: AppStrings) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -2238,18 +2429,21 @@ private fun StudyVisualResultCard(state: UiState<Bitmap>) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Image, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Generated Study Diagram", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(strings.studyVisualLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             }
             when (state) {
                 is UiState.Loading -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Text("Generating diagram from your materials...", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        if (strings.isArabic) "جاري إنشاء مخطط توضيحي من موادك..." else "Generating diagram from your materials...",
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
                 is UiState.Error -> Text(state.message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 is UiState.Success -> {
                     Image(
                         bitmap = state.data.asImageBitmap(),
-                        contentDescription = "Study diagram generated from course materials",
+                        contentDescription = strings.studyVisualLabel,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(220.dp)
@@ -2263,11 +2457,12 @@ private fun StudyVisualResultCard(state: UiState<Bitmap>) {
 }
 
 @Composable
-private fun FreshmenForumTab(
+fun StudentForumScreen(
     forumState: UiState<List<ForumPost>>,
     displayName: String,
     isRecordingAudio: Boolean,
     playingAudioId: String?,
+    strings: AppStrings,
     onCreatePost: (String, String, String, String, String, String, String) -> Unit,
     onReply: (ForumPost, String) -> Unit,
     onStartAudioRecord: () -> Boolean,
@@ -2280,14 +2475,30 @@ private fun FreshmenForumTab(
     var replyText by remember { mutableStateOf("") }
     val posts = (forumState as? UiState.Success)?.data.orEmpty()
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = strings.navForum,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(8.dp))
         Button(
             onClick = { showNewPost = true },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("new_forum_post_button")
         ) {
             Icon(Icons.Default.Forum, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Ask Freshmen & Orientation Community")
+            Text(
+                if (strings.isArabic) "اسأل مجتمع الطلبة المستجدين"
+                else "Ask Freshmen & Orientation Community"
+            )
         }
         Spacer(Modifier.height(10.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2303,7 +2514,10 @@ private fun FreshmenForumTab(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(post.category, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
-                            Text("${post.repliesCount} replies", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                text = if (strings.isArabic) "${post.repliesCount} ردود" else "${post.repliesCount} replies",
+                                style = MaterialTheme.typography.labelMedium
+                            )
                         }
                         Text(post.questionTitle, style = MaterialTheme.typography.titleMedium)
                         Text(post.questionBody, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -2321,14 +2535,14 @@ private fun FreshmenForumTab(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
                             ) {
                                 Text(
-                                    text = "Latest reply: ${post.latestReply}",
+                                    text = if (strings.isArabic) "آخر رد: ${post.latestReply}" else "Latest reply: ${post.latestReply}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     modifier = Modifier.padding(8.dp)
                                 )
                             }
                         }
                         TextButton(onClick = { replyingPost = post }) {
-                            Text("Reply")
+                            Text(strings.replyLabel)
                         }
                     }
                 }
@@ -2340,7 +2554,7 @@ private fun FreshmenForumTab(
     if (showNewPost) {
         var title by remember { mutableStateOf("") }
         var body by remember { mutableStateOf("") }
-        var cat by remember { mutableStateOf("Orientation") }
+        var cat by remember { mutableStateOf(if (strings.isArabic) "إرشاد المستجدين" else "Orientation") }
         var attName by remember { mutableStateOf("") }
         var attUri by remember { mutableStateOf("") }
         var attType by remember { mutableStateOf("") }
@@ -2373,19 +2587,38 @@ private fun FreshmenForumTab(
 
         AlertDialog(
             onDismissRequest = { showNewPost = false },
-            title = { Text("New Orientation Q&A Thread") },
+            title = { Text(if (strings.isArabic) "موضوع جديد في منتدى المستجدين" else "New Orientation Q&A Thread") },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(value = cat, onValueChange = { cat = it }, label = { Text("Category") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Question Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Details") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(
+                        value = cat,
+                        onValueChange = { cat = it },
+                        label = { Text(if (strings.isArabic) "التصنيف" else "Category") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text(if (strings.isArabic) "عنوان السؤال" else "Question Title") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = body,
+                        onValueChange = { body = it },
+                        label = { Text(if (strings.isArabic) "التفاصيل" else "Details") },
+                        minLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     AttachmentActionPickerRow(
                         attachmentName = attName,
                         attachmentType = attType,
                         isRecording = isRecordingAudio,
+                        strings = strings,
                         onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         onPickFile = { filePicker.launch(arrayOf("*/*")) },
                         onToggleVoiceRecord = {
@@ -2418,21 +2651,21 @@ private fun FreshmenForumTab(
                         onCreatePost(displayName, cat, title, body, attName, attUri, attType)
                         showNewPost = false
                     }
-                }) { Text("Post") }
+                }) { Text(strings.postLabel) }
             },
-            dismissButton = { TextButton(onClick = { showNewPost = false }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { showNewPost = false }) { Text(strings.cancelLabel) } }
         )
     }
 
     replyingPost?.let { post ->
         AlertDialog(
             onDismissRequest = { replyingPost = null },
-            title = { Text("Reply to ${post.authorName}") },
+            title = { Text("${strings.replyLabel}: ${post.authorName}") },
             text = {
                 OutlinedTextField(
                     value = replyText,
                     onValueChange = { replyText = it },
-                    label = { Text("Your helpful reply") },
+                    label = { Text(if (strings.isArabic) "اكتب ردك المفيد" else "Your helpful reply") },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -2444,9 +2677,9 @@ private fun FreshmenForumTab(
                         replyText = ""
                         replyingPost = null
                     }
-                }) { Text("Submit") }
+                }) { Text(strings.submitLabel) }
             },
-            dismissButton = { TextButton(onClick = { replyingPost = null }) { Text("Cancel") } }
+            dismissButton = { TextButton(onClick = { replyingPost = null }) { Text(strings.cancelLabel) } }
         )
     }
 }
@@ -2457,6 +2690,7 @@ private fun VoiceNotesTab(
     isRecording: Boolean,
     playingId: String?,
     transcribingNoteId: String?,
+    strings: AppStrings,
     onStartRecord: () -> Unit,
     onStopRecord: () -> Unit,
     onTogglePlay: (VoiceNoteItem) -> Unit,
@@ -2493,11 +2727,19 @@ private fun VoiceNotesTab(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (isRecording) "Recording Voice Note..." else "Voice Study Recorder",
+                        text = if (isRecording) {
+                            if (strings.isArabic) "جاري تسجيل الملاحظة الصوتية..." else "Recording Voice Note..."
+                        } else {
+                            strings.voiceNotes
+                        },
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        if (isRecording) "Tap Stop to save M4A memo" else "Record lecture audio and transcribe into Study Hub notes",
+                        text = if (isRecording) {
+                            if (strings.isArabic) "اضغط إيقاف لحفظ التسجيل" else "Tap Stop to save M4A memo"
+                        } else {
+                            if (strings.isArabic) "سجّل صوت المحاضرة وحوّله لنص في مركز الدراسة" else "Record lecture audio and transcribe into Study Hub notes"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2521,7 +2763,7 @@ private fun VoiceNotesTab(
                 ) {
                     Icon(if (isRecording) Icons.Default.Stop else Icons.Default.Mic, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
-                    Text(if (isRecording) "Stop" else "Record")
+                    Text(if (isRecording) strings.stopLabel else strings.recordLabel)
                 }
             }
         }
@@ -2529,7 +2771,7 @@ private fun VoiceNotesTab(
         if (permissionDeniedMsg) {
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small) {
                 Text(
-                    "Microphone permission is required to record voice notes.",
+                    text = if (strings.isArabic) "يلزم منح إذن الميكروفون لتسجيل الملاحظات الصوتية." else "Microphone permission is required to record voice notes.",
                     modifier = Modifier.padding(10.dp),
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
@@ -2570,13 +2812,16 @@ private fun VoiceNotesTab(
                                     Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(14.dp))
                                 }
                                 Spacer(Modifier.width(4.dp))
-                                Text("Transcribe", style = MaterialTheme.typography.labelSmall)
+                                Text(strings.transcribeLabel, style = MaterialTheme.typography.labelSmall)
                             }
                             IconButton(onClick = { onTogglePlay(note) }) {
-                                Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = "Play/Pause")
+                                Icon(
+                                    if (playing) Icons.Default.Pause else Icons.Default.PlayArrow,
+                                    contentDescription = if (playing) strings.pause else strings.openLabel
+                                )
                             }
                             IconButton(onClick = { onDelete(note) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.Default.Delete, contentDescription = strings.deleteLabel, tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -2592,6 +2837,7 @@ fun DirectAcademicChatTab(
     defaultPeerName: String,
     isRecordingAudio: Boolean,
     playingAudioId: String?,
+    strings: AppStrings = LocalizationData.stringsFor("en"),
     onSendMessage: (String, String, String, String, String, String, String) -> Unit,
     onStartAudioRecord: () -> Boolean,
     onStopAudioRecord: () -> VoiceNoteItem?,
@@ -2639,7 +2885,11 @@ fun DirectAcademicChatTab(
             color = MaterialTheme.colorScheme.tertiaryContainer
         ) {
             Text(
-                text = "Private Academic Chat · Text, Image, File & Voice",
+                text = if (strings.isArabic) {
+                    "محادثة أكاديمية خاصة · نص وصور وملفات وصوت"
+                } else {
+                    "Private Academic Chat · Text, Image, File & Voice"
+                },
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.fillMaxWidth().padding(10.dp)
@@ -2650,14 +2900,14 @@ fun DirectAcademicChatTab(
             OutlinedTextField(
                 value = peerName,
                 onValueChange = { peerName = it },
-                label = { Text("Recipient") },
+                label = { Text(strings.recipientLabel) },
                 singleLine = true,
                 modifier = Modifier.weight(1.5f)
             )
             OutlinedTextField(
                 value = courseCode,
                 onValueChange = { courseCode = it },
-                label = { Text("Course") },
+                label = { Text(strings.courseLabel) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
@@ -2680,8 +2930,9 @@ fun DirectAcademicChatTab(
                         modifier = Modifier.fillMaxWidth(0.84f)
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            val youLabel = if (strings.isArabic) "أنت" else "You"
                             Text(
-                                text = "${if (msg.senderIsSelf) "You" else msg.peerName} · ${msg.courseCode}",
+                                text = "${if (msg.senderIsSelf) youLabel else msg.peerName} · ${msg.courseCode}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (msg.senderIsSelf) {
                                     MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
@@ -2692,7 +2943,7 @@ fun DirectAcademicChatTab(
                             if (msg.imageUri.isNotBlank()) {
                                 AsyncImage(
                                     model = msg.imageUri,
-                                    contentDescription = "Chat image attachment",
+                                    contentDescription = strings.imageLabel,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(150.dp)
@@ -2728,6 +2979,7 @@ fun DirectAcademicChatTab(
             attachmentName = pendingName,
             attachmentType = pendingType,
             isRecording = isRecordingAudio,
+            strings = strings,
             onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onPickFile = { filePicker.launch(arrayOf("*/*")) },
             onToggleVoiceRecord = {
@@ -2760,7 +3012,7 @@ fun DirectAcademicChatTab(
             OutlinedTextField(
                 value = inputText,
                 onValueChange = { inputText = it },
-                placeholder = { Text("Write an academic message...") },
+                placeholder = { Text(if (strings.isArabic) "اكتب رسالة أكاديمية..." else "Write an academic message...") },
                 modifier = Modifier.weight(1f),
                 maxLines = 2
             )
@@ -2789,7 +3041,7 @@ fun DirectAcademicChatTab(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary)
             ) {
-                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = strings.sendLabel, tint = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }

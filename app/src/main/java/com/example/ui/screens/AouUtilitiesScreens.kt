@@ -31,10 +31,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.OpenInBrowser
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -63,10 +65,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.verticalScroll
 import com.example.data.AouDirectoryData
 import com.example.data.AppStrings
 import com.example.data.LocalizationData
 import com.example.model.GpaCourseEntry
+import com.example.ui.components.PersonalDevSupportBadge
 import java.util.Locale
 import java.util.UUID
 
@@ -331,7 +335,7 @@ fun AouGpaCalculatorScreen(
                             val (label, pts) = AouDirectoryData.aouGradingScale[selectedGradeIndex]
                             val entry = GpaCourseEntry(
                                 id = UUID.randomUUID().toString(),
-                                code = courseCode.trim().uppercase().ifBlank { "COURSE ${courses.size + 1}" },
+                                code = courseCode.trim().uppercase().ifBlank { "${strings.courseLabel} ${courses.size + 1}" },
                                 credits = credits,
                                 gradeLabel = label,
                                 gradePoint = pts
@@ -385,7 +389,7 @@ fun AouGpaCalculatorScreen(
                     ) {
                         Icon(
                             Icons.Default.Delete,
-                            contentDescription = strings.clearAllLabel,
+                            contentDescription = strings.deleteLabel,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(18.dp)
                         )
@@ -437,7 +441,7 @@ fun AouPortalsHubScreen(
                     FilterChip(
                         selected = bp.branchName.equals(portal.branchName, ignoreCase = true),
                         onClick = { onSelectBranch(bp.branchName) },
-                        label = { Text(bp.branchName, maxLines = 1) },
+                        label = { Text(LocalizationData.localizedBranchName(bp.branchName, strings), maxLines = 1) },
                         modifier = Modifier.testTag("portal_branch_${bp.branchName.lowercase()}")
                     )
                 }
@@ -446,8 +450,8 @@ fun AouPortalsHubScreen(
 
         item {
             PortalLinkCard(
-                title = "SIS · Student Information System",
-                subtitle = "${portal.countryLabel} — Registration, Grades, Schedule & Tuition",
+                title = if (strings.isArabic) "نظام معلومات الطلبة (SIS)" else "SIS · Student Information System",
+                subtitle = if (strings.isArabic) "${portal.countryLabel} — التسجيل، الدرجات، الجدول والرسوم" else "${portal.countryLabel} — Registration, Grades, Schedule & Tuition",
                 url = portal.sisUrl,
                 openLabel = strings.openLabel,
                 onOpen = { openUrlSafely(context, portal.sisUrl) }
@@ -456,8 +460,8 @@ fun AouPortalsHubScreen(
 
         item {
             PortalLinkCard(
-                title = "LMS · Learning Management System",
-                subtitle = "${portal.countryLabel} — Lecture Slides, TMAs & Online Exams",
+                title = if (strings.isArabic) "نظام إدارة التعلم (LMS)" else "LMS · Learning Management System",
+                subtitle = if (strings.isArabic) "${portal.countryLabel} — المحاضرات، الواجبات والاختبارات" else "${portal.countryLabel} — Lecture Slides, TMAs & Online Exams",
                 url = portal.lmsUrl,
                 openLabel = strings.openLabel,
                 onOpen = { openUrlSafely(context, portal.lmsUrl) }
@@ -466,8 +470,8 @@ fun AouPortalsHubScreen(
 
         item {
             PortalLinkCard(
-                title = "Admissions & Application Portal",
-                subtitle = "${portal.countryLabel} — New Student Application & Programs",
+                title = if (strings.isArabic) "بوابة القبول والتقديم" else "Admissions & Application Portal",
+                subtitle = if (strings.isArabic) "${portal.countryLabel} — التقديم والبرامج الأكاديمية" else "${portal.countryLabel} — New Student Application & Programs",
                 url = portal.admissionsUrl,
                 openLabel = strings.openLabel,
                 onOpen = { openUrlSafely(context, portal.admissionsUrl) }
@@ -521,7 +525,8 @@ private fun PortalLinkCard(
 
 @Composable
 fun AouSupportDirectoryScreen(
-    strings: AppStrings = LocalizationData.stringsFor("en")
+    strings: AppStrings = LocalizationData.stringsFor("en"),
+    onOpenAppSupport: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -535,13 +540,18 @@ fun AouSupportDirectoryScreen(
             Spacer(Modifier.width(8.dp))
             Text(strings.aouSupportTitle, style = MaterialTheme.typography.titleLarge)
         }
-        SupportDirectoryContent(modifier = Modifier.weight(1f).fillMaxWidth())
+        SupportDirectoryContent(
+            strings = strings,
+            onOpenAppSupport = onOpenAppSupport,
+            modifier = Modifier.weight(1f).fillMaxWidth()
+        )
     }
 }
 
 @Composable
 fun AouSupportDirectoryDialog(
     strings: AppStrings = LocalizationData.stringsFor("en"),
+    onOpenAppSupport: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -555,6 +565,8 @@ fun AouSupportDirectoryDialog(
         },
         text = {
             SupportDirectoryContent(
+                strings = strings,
+                onOpenAppSupport = onOpenAppSupport,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(440.dp)
@@ -567,7 +579,11 @@ fun AouSupportDirectoryDialog(
 }
 
 @Composable
-private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
+private fun SupportDirectoryContent(
+    strings: AppStrings,
+    onOpenAppSupport: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var selectedDept by remember { mutableStateOf("All") }
@@ -585,6 +601,33 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (onOpenAppSupport != null) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenAppSupport)
+                    .testTag("support_dir_app_support_card")
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        PersonalDevSupportBadge(size = 30.dp)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(strings.appSupport, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text("engsohail245@gmail.com · Mmok69700@gmail.com", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    Text(strings.openLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -595,7 +638,13 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                 FilterChip(
                     selected = selectedDept == dept,
                     onClick = { selectedDept = dept },
-                    label = { Text(dept, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                    label = {
+                        Text(
+                            LocalizationData.localizedSupportDept(dept, strings),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
                 )
             }
         }
@@ -610,7 +659,13 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                 FilterChip(
                     selected = selectedBranch == br,
                     onClick = { selectedBranch = br },
-                    label = { Text(br, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+                    label = {
+                        Text(
+                            LocalizationData.localizedBranchName(br, strings),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    }
                 )
             }
         }
@@ -618,7 +673,7 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
         if (!copiedEmail.isNullOrBlank()) {
             Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
                 Text(
-                    text = "Copied: $copiedEmail",
+                    text = "${strings.copiedLabel}: $copiedEmail",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier
@@ -654,7 +709,7 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = contact.department,
+                                text = LocalizationData.localizedSupportDept(contact.department, strings),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
@@ -664,7 +719,7 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                                 color = MaterialTheme.colorScheme.surfaceVariant
                             ) {
                                 Text(
-                                    text = contact.branchScope,
+                                    text = LocalizationData.localizedBranchName(contact.branchScope, strings),
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
@@ -682,7 +737,7 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                             ) {
                                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Copy", style = MaterialTheme.typography.labelSmall)
+                                Text(strings.copyLabel, style = MaterialTheme.typography.labelSmall)
                             }
                             Button(
                                 onClick = {
@@ -700,7 +755,7 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
                             ) {
                                 Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Email", style = MaterialTheme.typography.labelSmall)
+                                Text(strings.emailLabel, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -708,6 +763,169 @@ private fun SupportDirectoryContent(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+private const val DEV_EMAIL_PRIMARY = "engsohail245@gmail.com"
+private const val DEV_EMAIL_SECONDARY = "Mmok69700@gmail.com"
+
+@Composable
+fun AppSupportDialog(
+    strings: AppStrings,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var subject by remember { mutableStateOf("") }
+    var details by remember { mutableStateOf("") }
+    var notice by remember { mutableStateOf<String?>(null) }
+
+    fun launchDeveloperEmail(recipients: String) {
+        val subj = Uri.encode(subject.ifBlank { "UniSync App Support" })
+        val body = Uri.encode(details)
+        try {
+            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                data = Uri.parse("mailto:$recipients?subject=$subj&body=$body")
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            clipboard.setText(AnnotatedString(recipients))
+            notice = "${strings.copiedLabel}: $recipients"
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PersonalDevSupportBadge(size = 28.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(strings.appSupportTitle, style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = strings.appSupportDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                OutlinedTextField(
+                    value = subject,
+                    onValueChange = { subject = it },
+                    label = { Text(strings.issueSubjectHint) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("app_support_subject_input")
+                )
+
+                OutlinedTextField(
+                    value = details,
+                    onValueChange = { details = it },
+                    label = { Text(strings.issueDetailsHint) },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth().testTag("app_support_details_input")
+                )
+
+                Button(
+                    onClick = { launchDeveloperEmail("$DEV_EMAIL_PRIMARY,$DEV_EMAIL_SECONDARY") },
+                    modifier = Modifier.fillMaxWidth().testTag("app_support_send_both_button")
+                ) {
+                    Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(strings.sendToBothEmails, style = MaterialTheme.typography.labelLarge)
+                }
+
+                listOf(DEV_EMAIL_PRIMARY, DEV_EMAIL_SECONDARY).forEach { devEmail ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(devEmail, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        clipboard.setText(AnnotatedString(devEmail))
+                                        notice = "${strings.copiedLabel}: $devEmail"
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(strings.copyLabel, style = MaterialTheme.typography.labelSmall)
+                                }
+                                OutlinedButton(
+                                    onClick = { launchDeveloperEmail(devEmail) },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(strings.emailLabel, style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (!notice.isNullOrBlank()) {
+                    Text(notice.orEmpty(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(strings.closeLabel) }
+        }
+    )
+}
+
+@Composable
+fun PrivacyPolicyDialog(
+    strings: AppStrings,
+    onClearLocalData: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.PrivacyTip, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(strings.privacyPolicy, style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(strings.privacyIntro, style = MaterialTheme.typography.bodyMedium)
+                Text(strings.privacyLocalPoint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.privacyNoAdsPoint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.privacyAuthPoint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(strings.privacySupportPoint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                Spacer(Modifier.height(4.dp))
+                Button(
+                    onClick = {
+                        onClearLocalData()
+                        onDismiss()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth().testTag("clear_local_data_button")
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(strings.clearLocalData)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(strings.closeLabel) }
+        }
+    )
 }
 
 private fun openUrlSafely(context: android.content.Context, url: String) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unisync-pwa-v5';
+const CACHE_NAME = 'unisync-pwa-v8';
 const STATIC_ASSETS = [
   './',
   './index.html',

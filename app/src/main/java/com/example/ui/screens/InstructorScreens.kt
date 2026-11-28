@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +22,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -33,6 +35,8 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MarkEmailRead
+import androidx.compose.material.icons.filled.MarkEmailUnread
+import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -63,9 +67,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.example.data.AiService
 import com.example.data.AppStrings
+import com.example.data.LocalizationData
 import com.example.model.CalendarEvent
 import com.example.model.CourseMaterial
 import com.example.model.CourseMaterialKind
@@ -79,7 +86,10 @@ import com.example.model.VoiceNoteItem
 import com.example.model.safeEnumValue
 import kotlinx.coroutines.launch
 
-private fun buildInstantRepeatedQuestionClusters(emails: List<InboxEmail>): List<QuestionCluster> {
+private fun buildInstantRepeatedQuestionClusters(
+    emails: List<InboxEmail>,
+    isArabic: Boolean = false
+): List<QuestionCluster> {
     val unansweredStudentEmails = emails.filter {
         safeEnumValue(it.senderRole, SenderRole.STUDENT) == SenderRole.STUDENT && !it.answered
     }
@@ -93,29 +103,251 @@ private fun buildInstantRepeatedQuestionClusters(emails: List<InboxEmail>): List
             val code = group.first().courseCode.ifBlank { "AOU" }
             val commonTopic = group.first().subject.take(58)
             QuestionCluster(
-                topic = "$code Repeated Inquiry: $commonTopic",
+                topic = if (isArabic) "$code استفسار متكرر: $commonTopic" else "$code Repeated Inquiry: $commonTopic",
                 courseCode = code,
                 emailIds = group.map { it.id },
                 studentNames = group.map { it.senderName },
-                suggestedUnifiedReply = "Dear students, regarding $code ($commonTopic): please follow the updated specification posted in the AOU Course Materials tab and LMS folder."
+                suggestedUnifiedReply = if (isArabic) {
+                    "طلبتنا الأعزاء بخصوص مقرر $code ($commonTopic): يرجى متابعة التعليمات المحدثة في تبويب المحاضرات والمواد العلمية."
+                } else {
+                    "Dear students, regarding $code ($commonTopic): please follow the updated specification posted in the AOU Course Materials tab and LMS folder."
+                }
             )
         }
 }
 
 @Composable
-fun InstructorDashboardScreen(
-    inboxState: UiState<List<InboxEmail>>,
+fun InstructorHomeScreen(
     calendarState: UiState<List<CalendarEvent>>,
-    clustersState: UiState<List<QuestionCluster>>,
-    analyzingEmailId: String?,
+    inboxState: UiState<List<InboxEmail>>,
+    readEmailIds: Set<String>,
     currentTimeMillis: Long,
+    strings: AppStrings,
+    onOpenEmails: (Boolean) -> Unit
+) {
+    val events = (calendarState as? UiState.Success)?.data.orEmpty()
+    val emails = (inboxState as? UiState.Success)?.data.orEmpty()
+
+    val importantCount = remember(emails) {
+        emails.count {
+            val prio = safeEnumValue(it.priority, EmailPriority.NORMAL)
+            (prio == EmailPriority.CRITICAL || prio == EmailPriority.HIGH) && !it.answered
+        }
+    }
+    val unreadCount = remember(emails, readEmailIds) {
+        emails.count { !it.answered && it.id !in readEmailIds }
+    }
+    val clusters = remember(emails, strings.isArabic) {
+        buildInstantRepeatedQuestionClusters(emails, strings.isArabic)
+    }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Spacer(Modifier.height(6.dp))
+            NextUpCountdownCard(
+                events = events,
+                currentTimeMillis = currentTimeMillis,
+                sectionTitle = strings.nextAppointment,
+                strings = strings
+            )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onOpenEmails(true) }
+                        .testTag("instructor_important_emails_card"),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.PriorityHigh,
+                                contentDescription = strings.importantEmailsCard,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = strings.importantEmailsCard,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = importantCount.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = strings.openEmailsBtn,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                }
+
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onOpenEmails(false) }
+                        .testTag("instructor_unread_dup_emails_card"),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.MarkEmailUnread,
+                                contentDescription = strings.unreadDupEmailsCard,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = strings.unreadDupEmailsCard,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = "$unreadCount / ${clusters.size}",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = strings.openEmailsBtn,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.tertiary
+                        )
+                    }
+                }
+            }
+        }
+
+        if (clusters.isNotEmpty()) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.Forum,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = strings.repeatedQuestions,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        clusters.take(3).forEach { cluster ->
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = cluster.topic,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = cluster.studentNames.joinToString(", "),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = "${cluster.emailIds.size}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                        Button(
+                            onClick = { onOpenEmails(false) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("home_open_emails_button")
+                        ) {
+                            Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.openEmailsBtn)
+                        }
+                    }
+                }
+            }
+        }
+
+        item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+@Composable
+fun InstructorEmailsScreen(
+    inboxState: UiState<List<InboxEmail>>,
+    clustersState: UiState<List<QuestionCluster>>,
+    readEmailIds: Set<String>,
+    importantOnly: Boolean,
+    onImportantOnlyChange: (Boolean) -> Unit,
     isRecordingAudio: Boolean,
     playingAudioId: String?,
     strings: AppStrings,
+    onMarkEmailRead: (String) -> Unit,
     onGroupQuestionsWithAi: () -> Unit,
     onSendUnifiedReply: (QuestionCluster, String) -> Unit,
-    onSummarizeAi: (InboxEmail) -> Unit,
-    onDraftReplyAi: suspend (InboxEmail) -> Result<String>,
+    onTranslateAndSuggestReply: suspend (InboxEmail) -> Result<AiService.EmailTranslationAndReply>,
     onReplySingleEmail: (InboxEmail, String) -> Unit,
     onComposeEmail: (String, String, String, String, EmailPriority, String, String, String) -> Unit,
     onStartAudioRecord: () -> Boolean,
@@ -130,26 +362,29 @@ fun InstructorDashboardScreen(
     var activeUnifiedCluster by remember { mutableStateOf<QuestionCluster?>(null) }
     var unifiedReplyDraft by remember { mutableStateOf("") }
 
-    var replyingEmail by remember { mutableStateOf<InboxEmail?>(null) }
-    var singleReplyDraft by remember { mutableStateOf("") }
-    var draftingEmailId by remember { mutableStateOf<String?>(null) }
-    var draftError by remember { mutableStateOf<String?>(null) }
+    var openedEmail by remember { mutableStateOf<InboxEmail?>(null) }
+    var replyDraft by remember { mutableStateOf("") }
+    var isTranslating by remember { mutableStateOf(false) }
+    var translationResult by remember { mutableStateOf<AiService.EmailTranslationAndReply?>(null) }
+    var translationError by remember { mutableStateOf<String?>(null) }
 
-    val events = (calendarState as? UiState.Success)?.data.orEmpty()
     val allEmails = (inboxState as? UiState.Success)?.data.orEmpty()
 
-    val filteredEmails = remember(allEmails, searchQuery, priorityFilter, criticalFirst) {
+    val filteredEmails = remember(allEmails, searchQuery, priorityFilter, criticalFirst, importantOnly) {
         val q = searchQuery.trim().lowercase()
         allEmails
             .filter { email ->
+                val prio = safeEnumValue(email.priority, EmailPriority.NORMAL)
+                val matchesImportant = !importantOnly ||
+                    prio == EmailPriority.CRITICAL ||
+                    prio == EmailPriority.HIGH
                 val matchesSearch = q.isBlank() ||
                     email.senderName.lowercase().contains(q) ||
                     email.subject.lowercase().contains(q) ||
                     email.courseCode.lowercase().contains(q) ||
                     email.body.lowercase().contains(q)
-                val matchesPrio = priorityFilter == null ||
-                    safeEnumValue(email.priority, EmailPriority.NORMAL) == priorityFilter
-                matchesSearch && matchesPrio
+                val matchesPrio = priorityFilter == null || prio == priorityFilter
+                matchesImportant && matchesSearch && matchesPrio
             }
             .let { list ->
                 if (criticalFirst) {
@@ -162,7 +397,9 @@ fun InstructorDashboardScreen(
 
     var selectedClusterIndex by remember { mutableIntStateOf(0) }
     val aiClusters = (clustersState as? UiState.Success)?.data.orEmpty()
-    val previewClusters = remember(allEmails) { buildInstantRepeatedQuestionClusters(allEmails) }
+    val previewClusters = remember(allEmails, strings.isArabic) {
+        buildInstantRepeatedQuestionClusters(allEmails, strings.isArabic)
+    }
     val displayedClusters = if (aiClusters.isNotEmpty()) aiClusters else previewClusters
     val activeCluster = displayedClusters.getOrNull(selectedClusterIndex.coerceIn(0, (displayedClusters.size - 1).coerceAtLeast(0)))
 
@@ -219,7 +456,8 @@ fun InstructorDashboardScreen(
                                     text = strings.repeatedQuestions,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             TextButton(
@@ -256,7 +494,11 @@ fun InstructorDashboardScreen(
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "All repeated student inquiries have been answered.",
+                                    text = if (strings.isArabic) {
+                                        "تم الرد على جميع استفسارات الطلاب المتكررة."
+                                    } else {
+                                        "All repeated student inquiries have been answered."
+                                    },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -285,17 +527,22 @@ fun InstructorDashboardScreen(
                             }
 
                             Text(
-                                text = "${activeCluster.courseCode} · ${activeCluster.studentNames.size} students — ${activeCluster.topic}",
+                                text = if (strings.isArabic) {
+                                    "${activeCluster.courseCode} · ${activeCluster.studentNames.size} طلاب — ${activeCluster.topic}"
+                                } else {
+                                    "${activeCluster.courseCode} · ${activeCluster.studentNames.size} students — ${activeCluster.topic}"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 2
                             )
                             Text(
-                                text = "Students: ${activeCluster.studentNames.joinToString(", ")}",
+                                text = activeCluster.studentNames.joinToString(", "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
 
                             Button(
@@ -317,32 +564,48 @@ fun InstructorDashboardScreen(
                 }
             }
 
-            // Card 2 — Next Up
-            item {
-                NextUpCountdownCard(
-                    events = events,
-                    currentTimeMillis = currentTimeMillis,
-                    sectionTitle = strings.nextUp
-                )
-            }
-
-            // 3. Priority-Ordered Important Emails
+            // Priority-Ordered Emails Header + Search + Filters
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = strings.priorityInbox,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = strings.priorityInbox,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = strings.tapToOpenEmail,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        FilterChip(
+                            selected = importantOnly,
+                            onClick = { onImportantOnlyChange(!importantOnly) },
+                            label = {
+                                Text(
+                                    text = strings.importantEmailsCard,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1
+                                )
+                            },
+                            modifier = Modifier.testTag("instructor_important_only_chip")
+                        )
+                    }
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search student name, course code (M251), or keyword...") },
+                        placeholder = { Text(strings.searchEmailsHint) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Clear search", modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Close, contentDescription = strings.closeLabel, modifier = Modifier.size(18.dp))
                                 }
                             }
                         },
@@ -355,6 +618,7 @@ fun InstructorDashboardScreen(
                         selectedFilter = priorityFilter,
                         criticalFirst = criticalFirst,
                         allLabel = strings.allLabel,
+                        strings = strings,
                         onSelectFilter = { priorityFilter = it },
                         onToggleSort = { criticalFirst = !criticalFirst }
                     )
@@ -374,10 +638,29 @@ fun InstructorDashboardScreen(
             } else {
                 items(filteredEmails, key = { it.id }) { email ->
                     val prio = safeEnumValue(email.priority, EmailPriority.NORMAL)
+                    val isRead = email.id in readEmailIds || email.answered
+                    val statusLabel = when {
+                        email.answered -> strings.repliedBadge
+                        isRead -> strings.readBadge
+                        else -> strings.unreadBadge
+                    }
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                onMarkEmailRead(email.id)
+                                openedEmail = email
+                                replyDraft = email.replyText.orEmpty()
+                                translationResult = null
+                                translationError = null
+                                isTranslating = false
+                            }
+                            .testTag("instructor_email_card_${email.id}"),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = BorderStroke(
+                            width = if (!isRead) 1.5.dp else 1.dp,
+                            color = if (!isRead) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        ),
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -390,26 +673,45 @@ fun InstructorDashboardScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    PriorityBadge(priority = prio)
+                                    PriorityBadge(priority = prio, strings = strings)
                                     Text(
                                         text = email.courseCode,
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
-                                if (email.answered) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            Icons.Default.CheckCircle,
-                                            contentDescription = "Answered",
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(Modifier.width(4.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (email.answered) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else if (!isRead) {
+                                        MaterialTheme.colorScheme.tertiaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        if (email.answered) {
+                                            Icon(
+                                                Icons.Default.CheckCircle,
+                                                contentDescription = statusLabel,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(13.dp)
+                                            )
+                                        }
                                         Text(
-                                            text = "Replied",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.primary
+                                            text = statusLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (email.answered) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
                                         )
                                     }
                                 }
@@ -418,122 +720,18 @@ fun InstructorDashboardScreen(
                             Text(
                                 text = email.senderName,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.tertiary
+                                color = MaterialTheme.colorScheme.tertiary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = email.subject,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                fontWeight = if (!isRead) FontWeight.Bold else FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Text(
-                                text = email.body,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            AttachmentPreviewBlock(
-                                attachmentName = email.attachmentName,
-                                attachmentUri = email.attachmentUri,
-                                attachmentType = email.attachmentType,
-                                itemId = "inst_email_${email.id}",
-                                playingAudioId = playingAudioId,
-                                onToggleAudio = onTogglePlayAudio
-                            )
-
-                            if (!email.aiSummary.isNullOrBlank()) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                                ) {
-                                    Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
-                                        Text(
-                                            text = "AI Summary: ${email.aiSummary}",
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        if (!email.extractedDeadline.isNullOrBlank()) {
-                                            Text(
-                                                text = "Deadline: ${email.extractedDeadline}",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (email.answered && !email.replyText.isNullOrBlank()) {
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.primaryContainer
-                                ) {
-                                    Text(
-                                        text = "Your Reply: ${email.replyText}",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.fillMaxWidth().padding(10.dp)
-                                    )
-                                }
-                            }
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = { onSummarizeAi(email) },
-                                    enabled = analyzingEmailId != email.id
-                                ) {
-                                    if (analyzingEmailId == email.id) {
-                                        CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    }
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(strings.summarizeAi)
-                                }
-
-                                OutlinedButton(
-                                    onClick = {
-                                        draftError = null
-                                        draftingEmailId = email.id
-                                        scope.launch {
-                                            val res = onDraftReplyAi(email)
-                                            draftingEmailId = null
-                                            res.onSuccess { draft ->
-                                                replyingEmail = email
-                                                singleReplyDraft = draft
-                                            }.onFailure { err ->
-                                                draftError = err.message
-                                                replyingEmail = email
-                                                singleReplyDraft = "Dear ${email.senderName},\n\nThank you for your inquiry regarding ${email.courseCode}."
-                                            }
-                                        }
-                                    },
-                                    enabled = draftingEmailId != email.id
-                                ) {
-                                    if (draftingEmailId == email.id) {
-                                        CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    }
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("AI Reply Draft")
-                                }
-
-                                Button(
-                                    onClick = {
-                                        draftError = null
-                                        replyingEmail = email
-                                        singleReplyDraft = email.replyText ?: ""
-                                    }
-                                ) {
-                                    Icon(Icons.AutoMirrored.Filled.Reply, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Reply")
-                                }
-                            }
                         }
                     }
                 }
@@ -550,14 +748,14 @@ fun InstructorDashboardScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Recipients: ${cluster.studentNames.joinToString(", ")}",
+                        text = "${strings.recipientLabel}: ${cluster.studentNames.joinToString(", ")}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
                     OutlinedTextField(
                         value = unifiedReplyDraft,
                         onValueChange = { unifiedReplyDraft = it },
-                        label = { Text("Unified Academic Reply") },
+                        label = { Text(strings.suggestedReplyHeading) },
                         minLines = 4,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -572,60 +770,164 @@ fun InstructorDashboardScreen(
                         }
                     }
                 ) {
-                    Text("Send to All (${cluster.emailIds.size})")
+                    Text("${strings.sendReplyLabel} (${cluster.emailIds.size})")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { activeUnifiedCluster = null }) { Text("Cancel") }
+                TextButton(onClick = { activeUnifiedCluster = null }) { Text(strings.cancelLabel) }
             }
         )
     }
 
-    replyingEmail?.let { email ->
+    openedEmail?.let { email ->
+        val prio = safeEnumValue(email.priority, EmailPriority.NORMAL)
         AlertDialog(
-            onDismissRequest = { replyingEmail = null },
-            title = { Text("Reply to ${email.senderName}") },
+            onDismissRequest = { openedEmail = null },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PriorityBadge(priority = prio, strings = strings)
+                        Text(email.courseCode, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Text(email.subject, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = email.senderName,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                }
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("${email.courseCode} · ${email.subject}", style = MaterialTheme.typography.labelLarge)
-                    if (!draftError.isNullOrBlank()) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = email.body,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    AttachmentPreviewBlock(
+                        attachmentName = email.attachmentName,
+                        attachmentUri = email.attachmentUri,
+                        attachmentType = email.attachmentType,
+                        itemId = "inst_email_${email.id}",
+                        playingAudioId = playingAudioId,
+                        onToggleAudio = onTogglePlayAudio
+                    )
+
+                    if (email.answered && !email.replyText.isNullOrBlank()) {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer
+                        ) {
+                            Text(
+                                text = "${strings.repliedBadge}: ${email.replyText}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.fillMaxWidth().padding(10.dp)
+                            )
+                        }
+                    }
+
+                    // Single Combined AI Action: Translate & Suggest Reply
+                    OutlinedButton(
+                        onClick = {
+                            isTranslating = true
+                            translationError = null
+                            scope.launch {
+                                val res = onTranslateAndSuggestReply(email)
+                                isTranslating = false
+                                res.onSuccess { tr ->
+                                    translationResult = tr
+                                    if (tr.suggestedReply.isNotBlank()) {
+                                        replyDraft = tr.suggestedReply
+                                    }
+                                }.onFailure { err ->
+                                    translationError = err.message
+                                }
+                            }
+                        },
+                        enabled = !isTranslating,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("instructor_translate_suggest_reply_button")
+                    ) {
+                        if (isTranslating) {
+                            CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.translatingLabel)
+                        } else {
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.translateAndSuggest)
+                        }
+                    }
+
+                    if (!translationError.isNullOrBlank()) {
                         Text(
-                            text = "Note: AI draft fallback used (${draftError}).",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = translationError.orEmpty(),
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
                     }
+
+                    translationResult?.let { tr ->
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = strings.translatedHeading,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(tr.translatedText, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+
                     OutlinedTextField(
-                        value = singleReplyDraft,
-                        onValueChange = { singleReplyDraft = it },
-                        label = { Text("Reply Message") },
-                        minLines = 4,
-                        modifier = Modifier.fillMaxWidth()
+                        value = replyDraft,
+                        onValueChange = { replyDraft = it },
+                        label = { Text(strings.suggestedReplyHeading) },
+                        minLines = 3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("instructor_email_reply_input")
                     )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        if (singleReplyDraft.isNotBlank()) {
-                            onReplySingleEmail(email, singleReplyDraft.trim())
-                            replyingEmail = null
+                        if (replyDraft.isNotBlank()) {
+                            onReplySingleEmail(email, replyDraft.trim())
+                            openedEmail = null
                         }
-                    }
+                    },
+                    enabled = replyDraft.isNotBlank(),
+                    modifier = Modifier.testTag("instructor_send_email_reply_button")
                 ) {
-                    Text("Send Reply")
+                    Text(strings.sendReplyLabel)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { replyingEmail = null }) { Text("Cancel") }
+                TextButton(onClick = { openedEmail = null }) { Text(strings.closeLabel) }
             }
         )
     }
 
     if (showCompose) {
         ComposeEmailDialog(
-            recipientLabel = "Student Name or AOU Department",
+            recipientLabel = if (strings.isArabic) "اسم الطالب أو القسم الأكاديمي" else "Student Name or AOU Department",
             isRecordingAudio = isRecordingAudio,
+            strings = strings,
             onStartAudioRecord = onStartAudioRecord,
             onStopAudioRecord = onStopAudioRecord,
             onDismiss = { showCompose = false },
@@ -703,12 +1005,16 @@ fun InstructorMaterialsScreen(
         item {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "${strings.uploadMaterial} & Online Links",
+                text = "${strings.uploadMaterial} & ${strings.addLink}",
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "Published items automatically feed into students' Study Hub.",
+                text = if (strings.isArabic) {
+                    "المواد المنشورة تظهر تلقائياً في مركز الدراسة لدى الطلبة."
+                } else {
+                    "Published items automatically feed into students' Study Hub."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -726,14 +1032,14 @@ fun InstructorMaterialsScreen(
                         OutlinedTextField(
                             value = courseCode,
                             onValueChange = { courseCode = it },
-                            label = { Text("Course Code") },
+                            label = { Text(strings.courseLabel) },
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
                         OutlinedTextField(
                             value = authorName,
                             onValueChange = { authorName = it },
-                            label = { Text("Faculty Name") },
+                            label = { Text(if (strings.isArabic) "اسم عضو هيئة التدريس" else "Faculty Name") },
                             singleLine = true,
                             modifier = Modifier.weight(1.5f)
                         )
@@ -742,7 +1048,7 @@ fun InstructorMaterialsScreen(
                     OutlinedTextField(
                         value = title,
                         onValueChange = { title = it },
-                        label = { Text("Material / Lecture Title") },
+                        label = { Text(if (strings.isArabic) "عنوان المحاضرة أو المادة" else "Material / Lecture Title") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().testTag("material_title_input")
                     )
@@ -750,7 +1056,7 @@ fun InstructorMaterialsScreen(
                     OutlinedTextField(
                         value = description,
                         onValueChange = { description = it },
-                        label = { Text("Description / Notes for Students") },
+                        label = { Text(if (strings.isArabic) "وصف أو ملاحظات للطلبة" else "Description / Notes for Students") },
                         minLines = 2,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -758,7 +1064,7 @@ fun InstructorMaterialsScreen(
                     OutlinedTextField(
                         value = linkUrl,
                         onValueChange = { linkUrl = it },
-                        label = { Text("Online Link URL (LMS / Teams / Video)") },
+                        label = { Text(if (strings.isArabic) "رابط المحاضرة (LMS / Teams / فيديو)" else "Online Link URL (LMS / Teams / Video)") },
                         leadingIcon = { Icon(Icons.Default.Link, contentDescription = null) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
@@ -774,7 +1080,7 @@ fun InstructorMaterialsScreen(
                             FilterChip(
                                 selected = selectedKind == kind,
                                 onClick = { selectedKind = kind },
-                                label = { Text(kind.name.replace("_", " ")) }
+                                label = { Text(LocalizationData.localizedMaterialKind(kind, strings)) }
                             )
                         }
                     }
@@ -783,6 +1089,7 @@ fun InstructorMaterialsScreen(
                         attachmentName = pickedFileName,
                         attachmentType = pickedAttachmentType,
                         isRecording = isRecordingAudio,
+                        strings = strings,
                         onPickImage = { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                         onPickFile = { filePicker.launch(arrayOf("*/*")) },
                         onToggleVoiceRecord = {
@@ -835,7 +1142,7 @@ fun InstructorMaterialsScreen(
                     ) {
                         Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Publish Material")
+                        Text(strings.publishMaterialLabel)
                     }
                 }
             }
@@ -843,7 +1150,11 @@ fun InstructorMaterialsScreen(
 
         item {
             Text(
-                text = "Published AOU Course Materials (${materials.size})",
+                text = if (strings.isArabic) {
+                    "المواد العلمية المنشورة (${materials.size})"
+                } else {
+                    "Published AOU Course Materials (${materials.size})"
+                },
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -856,7 +1167,11 @@ fun InstructorMaterialsScreen(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Text(
-                        text = "No materials published yet. Upload slides, audio notes, or links above.",
+                        text = if (strings.isArabic) {
+                            "لا توجد مواد منشورة بعد. ارفع شرائح أو تسجيلات أو روابط أعلاه."
+                        } else {
+                            "No materials published yet. Upload slides, audio notes, or links above."
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)
@@ -865,6 +1180,7 @@ fun InstructorMaterialsScreen(
             }
         } else {
             items(materials, key = { it.id }) { mat ->
+                val matKind = safeEnumValue(mat.materialKind, CourseMaterialKind.LECTURE_SLIDES)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -882,7 +1198,7 @@ fun InstructorMaterialsScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "${mat.materialKind.replace("_", " ")} · By ${mat.authorName}",
+                                text = "${LocalizationData.localizedMaterialKind(matKind, strings)} · ${mat.authorName}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -908,7 +1224,7 @@ fun InstructorMaterialsScreen(
 
                         if (!isCloudAuthenticated || mat.authorUid == currentUid) {
                             IconButton(onClick = { onDeleteMaterial(mat.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete material", tint = MaterialTheme.colorScheme.error)
+                                Icon(Icons.Default.Delete, contentDescription = strings.deleteLabel, tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -949,7 +1265,11 @@ fun InstructorChatAndEmailScreen(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Text, image, file & voice academic chat · Official Email",
+                    text = if (strings.isArabic) {
+                        "محادثة أكاديمية بالصور والملفات والصوت · البريد الرسمي"
+                    } else {
+                        "Text, image, file & voice academic chat · Official Email"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -960,16 +1280,17 @@ fun InstructorChatAndEmailScreen(
             ) {
                 Icon(Icons.Default.Email, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("New Email")
+                Text(strings.newEmailLabel)
             }
         }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             DirectAcademicChatTab(
                 messages = (directChatState as? UiState.Success)?.data.orEmpty(),
-                defaultPeerName = "Yousef Al-Sabah (Student)",
+                defaultPeerName = "Yousef Al-Sabah",
                 isRecordingAudio = isRecordingAudio,
                 playingAudioId = playingAudioId,
+                strings = strings,
                 onSendMessage = onSendDirectChat,
                 onStartAudioRecord = onStartAudioRecord,
                 onStopAudioRecord = onStopAudioRecord,
@@ -980,8 +1301,9 @@ fun InstructorChatAndEmailScreen(
 
     if (showCompose) {
         ComposeEmailDialog(
-            recipientLabel = "Student Name or Course Cohort",
+            recipientLabel = if (strings.isArabic) "اسم الطالب أو الشعبة" else "Student Name or Course Cohort",
             isRecordingAudio = isRecordingAudio,
+            strings = strings,
             onStartAudioRecord = onStartAudioRecord,
             onStopAudioRecord = onStopAudioRecord,
             onDismiss = { showCompose = false },

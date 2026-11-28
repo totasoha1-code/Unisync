@@ -30,6 +30,7 @@
       --cat-general: #4E6A85;
       --cat-math: #6D28D9;
       --cat-core: #2563EB;
+      --cat-elective: #0284C7;
       --cat-grad: #1E3A8A;
       --font-scale: 1;
       --radius: 14px;
@@ -465,7 +466,6 @@
       studentRoleSub: 'Roadmaps · Pomodoro · Study Hub',
       instructorRole: 'Instructor',
       instructorRoleSub: 'Smart Triage · Materials · Chat',
-      signInGoogle: 'Sign in with Google',
       signInMicrosoft: 'Connect Microsoft / Outlook',
       tryDemo: 'Instant Demo Account',
       support: 'Support',
@@ -595,7 +595,7 @@
       appsTitle: 'UniSync Apps',
       iosStore: 'App Store (iOS / iPadOS)',
       iosGuide: 'Open in Safari → tap Share → Add to Home Screen.',
-      androidStore: 'Google Play / Android',
+      androidStore: 'Android (Chrome PWA)',
       androidGuide: 'Open in Chrome → tap Install App / Add to Home Screen.',
       winStore: 'Windows (10 / 11)',
       winGuide: 'Open in Edge or Chrome → click Install UniSync in address bar.',
@@ -629,12 +629,15 @@
       replySentNote: 'Reply sent!',
       unreadBadge: 'Unread',
       readBadge: 'Read',
-      developerSupportTitle: 'Student Issue & Complaint Support',
-      developerSupportDesc: 'Send app issues, bugs, or feedback directly to developer support:',
+      appSupport: 'App Support',
+      developerSupportTitle: 'App Support (Issues & Complaints)',
+      developerSupportDesc: 'Dedicated developer support channel (separate from university/instructor support). Send app bugs, issues, or complaints to both developer emails or choose either one:',
       issueSubjectPh: 'Issue or complaint title...',
-      issueDetailsPh: 'Describe your issue in detail...',
-      sendToDeveloper: 'Send to Developer',
-      issueSentNotice: 'Opening mail app to send directly to engsohail245@gmail.com',
+      issueDetailsPh: 'Describe your issue or complaint in detail...',
+      sendToBothDevelopers: 'Send to Both Emails',
+      sendToDeveloper1: 'Email engsohail245@gmail.com',
+      sendToDeveloper2: 'Email Mmok69700@gmail.com',
+      issueSentNotice: 'Opening mail app to send to engsohail245@gmail.com & Mmok69700@gmail.com',
       gradeInputMode: 'Grade Entry Mode',
       letterMode: 'SIS Letter (A–F)',
       percentMode: 'Percentage (0–100%)',
@@ -669,12 +672,30 @@
       calMonths: ['January','February','March','April','May','June','July','August','September','October','November','December'],
       calDays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
       countdownUnits: ['d','h','m','s'],
+      catElective: 'Elective / Requirement',
+      semesterStageNames: ['Year 1 · Sem 1','Year 1 · Sem 2','Year 2 · Sem 1','Year 2 · Sem 2','Year 3 · Sem 1','Year 3 · Sem 2','Year 4 · Sem 1','Year 4 · Sem 2'],
+      editCourseLabel: 'Customize Course Details',
+      editCourseCodePh: 'Course Code',
+      editCourseTitlePh: 'Course Title',
+      saveCourseEdit: 'Save Changes',
+      addYear4CourseBtn: '+ Add Year 4 Course',
+      addCourseStageLabel: 'Target Semester',
       forumIntro: 'Dedicated space for Arab Open University freshmen to ask questions and share tips.',
       forumAllCats: 'All Topics',
       forumCatOrient: 'Orientation',
       forumCatCourses: 'Courses',
       forumCatExams: 'Exams',
-      forumCatTips: 'Study Tips'
+      forumCatTips: 'Study Tips',
+      quickEnter: 'Enter Instantly',
+      msOptionalHint: 'Optional Microsoft Entra ID sign-in (works seamlessly even in preview)',
+      privacyPolicy: 'Privacy Policy',
+      privacyIntro: 'UniSync respects your privacy and keeps your academic records locally on your device.',
+      privacyLocalPoint: 'Local Storage Only: Your study roadmaps, GPA records, calendar events, notes, and alarms are saved locally on your device (localStorage) and are never uploaded or sold.',
+      privacyNoAdsPoint: 'No Data Selling or Ads: UniSync does not sell personal data or use third-party advertising trackers.',
+      privacyClearPoint: 'Clear Data Anytime: You have full control to clear all locally stored app data whenever you want.',
+      privacySupportPoint: 'App Support & Inquiries: Technical app issues and complaints are handled via engsohail245@gmail.com and Mmok69700@gmail.com.',
+      clearLocalData: 'Clear All Local Data',
+      localDataCleared: 'All local device data has been cleared.'
     };
 
     const STRINGS_AR = {
@@ -684,7 +705,6 @@
       studentRoleSub: 'الخطط · بومودورو · مركز الدراسة',
       instructorRole: 'عضو هيئة تدريس',
       instructorRoleSub: 'الفرز الذكي · المحاضرات · المحادثة',
-      signInGoogle: 'تسجيل الدخول عبر Google',
       signInMicrosoft: 'ربط حساب Microsoft / Outlook',
       tryDemo: 'حساب تجريبي فوري',
       support: 'الدعم',
@@ -814,7 +834,7 @@
       appsTitle: 'تطبيقات UniSync',
       iosStore: 'متجر App Store (iOS / iPadOS)',
       iosGuide: 'افتح في Safari ← اضغط مشاركة ← إضافة إلى الشاشة الرئيسية.',
-      androidStore: 'Google Play / أندرويد',
+      androidStore: 'أندرويد (Chrome PWA)',
       androidGuide: 'افتح في Chrome ← اضغط تثبيت التطبيق / إضافة للشاشة الرئيسية.',
       winStore: 'ويندوز (10 / 11)',
       winGuide: 'افتح في Edge أو Chrome ← اضغط تثبيت UniSync من شريط العنوان.',
@@ -848,12 +868,15 @@
       replySentNote: 'تم إرسال الرد!',
       unreadBadge: 'غير مقروء',
       readBadge: 'مقروء',
-      developerSupportTitle: 'دعم الطلاب وإرسال الشكاوى والمشاكل',
-      developerSupportDesc: 'أرسل أي مشكلة تقنية أو شكوى أو اقتراح مباشرة إلى بريد المطور:',
+      appSupport: 'دعم التطبيق',
+      developerSupportTitle: 'دعم التطبيق (المشاكل والشكاوى)',
+      developerSupportDesc: 'قناة مخصصة لدعم التطبيق ومستقلة عن دعم الجامعة والمدرسين. أرسل المشاكل أو الشكاوى إلى كلا البريدين أو اختر أحدهما:',
       issueSubjectPh: 'عنوان المشكلة أو الشكوى...',
-      issueDetailsPh: 'اشرح المشكلة بالتفصيل...',
-      sendToDeveloper: 'إرسال للمطور',
-      issueSentNotice: 'جارٍ فتح تطبيق البريد للإرسال إلى engsohail245@gmail.com',
+      issueDetailsPh: 'اشرح المشكلة أو الشكوى بالتفصيل...',
+      sendToBothDevelopers: 'إرسال لكلا البريدين معاً',
+      sendToDeveloper1: 'إرسال إلى engsohail245@gmail.com',
+      sendToDeveloper2: 'إرسال إلى Mmok69700@gmail.com',
+      issueSentNotice: 'جارٍ فتح تطبيق البريد للإرسال إلى engsohail245@gmail.com و Mmok69700@gmail.com',
       gradeInputMode: 'طريقة إدخال التقدير',
       letterMode: 'تقدير SIS (A–F)',
       percentMode: 'النسبة المئوية (0–100%)',
@@ -888,55 +911,73 @@
       calMonths: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
       calDays: ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],
       countdownUnits: ['ي','س','د','ث'],
+      catElective: 'متطلب / اختياري',
+      semesterStageNames: ['السنة ١ · الفصل ١','السنة ١ · الفصل ٢','السنة ٢ · الفصل ١','السنة ٢ · الفصل ٢','السنة ٣ · الفصل ١','السنة ٣ · الفصل ٢','السنة ٤ · الفصل ١','السنة ٤ · الفصل ٢'],
+      editCourseLabel: 'تعديل بيانات المادة',
+      editCourseCodePh: 'رمز المادة',
+      editCourseTitlePh: 'اسم المادة',
+      saveCourseEdit: 'حفظ التعديل',
+      addYear4CourseBtn: '+ إضافة مادة للسنة الرابعة',
+      addCourseStageLabel: 'الفصل المستهدف',
       forumIntro: 'مساحة مستقلة لطلبة الجامعة العربية المفتوحة المستجدين لطرح الأسئلة وتبادل النصائح.',
       forumAllCats: 'كل المواضيع',
       forumCatOrient: 'الإرشاد',
       forumCatCourses: 'المقررات',
       forumCatExams: 'الاختبارات',
-      forumCatTips: 'نصائح دراسية'
+      forumCatTips: 'نصائح دراسية',
+      quickEnter: 'الدخول الفوري بدون تسجيل',
+      msOptionalHint: 'تسجيل الدخول بحساب Microsoft اختياري ويعمل بسلاسة في جميع الأوضاع',
+      privacyPolicy: 'سياسة الخصوصية',
+      privacyIntro: 'يحترم تطبيق UniSync خصوصيتك الأكاديمية ويحتفظ ببياناتك محلياً على جهازك.',
+      privacyLocalPoint: 'التخزين المحلي فقط: تُحفظ خططك الدراسية وحسابات المعدل التراكمي وأحداث التقويم والملاحظات والمنبهات محلياً على جهازك (localStorage) فقط ولا يتم بيعها أو مشاركتها.',
+      privacyNoAdsPoint: 'لا بيع للبيانات ولا إعلانات: لا يبيع التطبيق بياناتك الشخصية ولا يستخدم أدوات تتبع إعلانية لطرف ثالث.',
+      privacyClearPoint: 'حرية مسح البيانات: يمكنك حذف جميع البيانات المحفوظة محلياً على جهازك في أي وقت من الزر أدناه.',
+      privacySupportPoint: 'دعم التطبيق والشكاوى: يتم استلام مشاكل التطبيق والشكاوى عبر البريد الإلكتروني engsohail245@gmail.com و Mmok69700@gmail.com.',
+      clearLocalData: 'مسح كافة البيانات المحلية',
+      localDataCleared: 'تم مسح جميع البيانات المحلية بنجاح.'
     };
 
     const EXTRA_LANGS = {
       fr: {
         welcomeSubtitle: 'Espace académique AOU unifié', chooseRole: 'Choisir votre rôle', studentRole: 'Étudiant',
-        instructorRole: 'Enseignant', support: 'Support', language: 'Langue', navMenu: 'Menu',
+        instructorRole: 'Enseignant', support: 'Support', appSupport: 'Support App', language: 'Langue', navMenu: 'Menu',
         accountSettings: 'Compte et Paramètres', roadmaps: 'Plan d’études', gpaCalc: 'Calcul GPA',
         portals: 'Portails AOU', darkMode: 'Mode sombre', signOut: 'Déconnexion',
         catGeneral: 'Général / Univ.', catMath: 'Maths / Stats', catCore: 'Spécialité', catGrad: 'Projet de fin'
       },
       es: {
         welcomeSubtitle: 'Espacio académico AOU unificado', chooseRole: 'Elige tu rol', studentRole: 'Estudiante',
-        instructorRole: 'Docente', support: 'Soporte', language: 'Idioma', navMenu: 'Menú',
+        instructorRole: 'Docente', support: 'Soporte', appSupport: 'Soporte App', language: 'Idioma', navMenu: 'Menú',
         accountSettings: 'Cuenta y Ajustes', roadmaps: 'Plan de Estudios', gpaCalc: 'Cálculo GPA',
         portals: 'Portales AOU', darkMode: 'Modo oscuro', signOut: 'Cerrar sesión',
         catGeneral: 'General / Univ.', catMath: 'Matemáticas', catCore: 'Especialidad', catGrad: 'Graduación'
       },
       ur: {
         welcomeSubtitle: 'عرب اوپن یونیورسٹی تعلیمی پورٹل', chooseRole: 'اپنا کردار منتخب کریں', studentRole: 'طالب علم',
-        instructorRole: 'استاد', support: 'معاونت', language: 'زبان', navMenu: 'مینو',
+        instructorRole: 'استاد', support: 'معاونت', appSupport: 'ایپ سپورٹ', language: 'زبان', navMenu: 'مینو',
         accountSettings: 'اکاؤنٹ اور ترتیبات', roadmaps: 'تعلیمی نقشہ', gpaCalc: 'GPA کیلکولیٹر',
         portals: 'AOU پورٹلز', darkMode: 'ڈارک موڈ', signOut: 'لاگ آؤٹ'
       },
       fa: {
         welcomeSubtitle: 'فضای آموزشی دانشگاه آزاد عربی', chooseRole: 'نقش خود را انتخاب کنید', studentRole: 'دانشجو',
-        instructorRole: 'استاد', support: 'پشتیبانی', language: 'زبان', navMenu: 'منو',
+        instructorRole: 'استاد', support: 'پشتیبانی', appSupport: 'پشتیبانی برنامه', language: 'زبان', navMenu: 'منو',
         accountSettings: 'حساب و تنظیمات', roadmaps: 'نقشه درسی', gpaCalc: 'محاسبه معدل',
         portals: 'پورتال‌های AOU', darkMode: 'حالت تیره', signOut: 'خروج'
       },
-      tr: { welcomeSubtitle: 'AOU Akademik Çalışma Alanı', chooseRole: 'Rolünüzü Seçin', studentRole: 'Öğrenci', instructorRole: 'Eğitmen', support: 'Destek', language: 'Dil', navMenu: 'Menü', accountSettings: 'Hesap ve Ayarlar', roadmaps: 'Ders Planı', gpaCalc: 'Not Ortalaması', portals: 'AOU Portalları', darkMode: 'Karanlık Mod', signOut: 'Çıkış Yap' },
-      de: { welcomeSubtitle: 'Fokussierter AOU-Studienbereich', chooseRole: 'Rolle wählen', studentRole: 'Studierende', instructorRole: 'Lehrkraft', support: 'Support', language: 'Sprache', navMenu: 'Menü', accountSettings: 'Konto & Einstellungen', roadmaps: 'Studienplan', gpaCalc: 'GPA-Rechner', portals: 'AOU-Portale', darkMode: 'Dunkelmodus', signOut: 'Abmelden' },
-      id: { welcomeSubtitle: 'Ruang Akademik AOU Terpadu', chooseRole: 'Pilih Peran Anda', studentRole: 'Mahasiswa', instructorRole: 'Dosen', support: 'Bantuan', language: 'Bahasa', navMenu: 'Menu', accountSettings: 'Akun & Pengaturan', roadmaps: 'Rencana Studi', gpaCalc: 'Kalkulator IPK', portals: 'Portal AOU', darkMode: 'Mode Gelap', signOut: 'Keluar' },
-      ms: { welcomeSubtitle: 'Ruang Akademik AOU Bersepadu', chooseRole: 'Pilih Peranan Anda', studentRole: 'Pelajar', instructorRole: 'Pensyarah', support: 'Sokongan', language: 'Bahasa', navMenu: 'Menu', accountSettings: 'Akaun & Tetapan', roadmaps: 'Pelan Pengajian', gpaCalc: 'Kalkulator GPA', portals: 'Portal AOU', darkMode: 'Mod Gelap', signOut: 'Log Keluar' },
-      hi: { welcomeSubtitle: 'एकीकृत AOU शैक्षणिक कार्यक्षेत्र', chooseRole: 'अपनी भूमिका चुनें', studentRole: 'छात्र', instructorRole: 'प्रशिक्षक', support: 'सहायता', language: 'भाषा', navMenu: 'मेनू', accountSettings: 'खाता और सेटिंग्स', roadmaps: 'अध्ययन योजना', gpaCalc: 'GPA कैलकुलेटर', portals: 'AOU पोर्टल', darkMode: 'डार्क मोड', signOut: 'साइन आउट' },
-      bn: { welcomeSubtitle: 'সমন্বিত AOU একাডেমিক ওয়ার্কস্পেস', chooseRole: 'আপনার ভূমিকা নির্বাচন করুন', studentRole: 'শিক্ষার্থী', instructorRole: 'প্রশিক্ষক', support: 'সহায়তা', language: 'ভাষা', navMenu: 'মেনু', accountSettings: 'অ্যাকাউন্ট ও সেটিংস', roadmaps: 'অধ্যয়ন পরিকল্পনা', gpaCalc: 'GPA ক্যালকুলেটর', portals: 'AOU পোর্টাল', darkMode: 'ডার্ক মোড', signOut: 'সাইন আউট' },
-      ru: { welcomeSubtitle: 'Единое академическое пространство AOU', chooseRole: 'Выберите роль', studentRole: 'Студент', instructorRole: 'Преподаватель', support: 'Поддержка', language: 'Язык', navMenu: 'Меню', accountSettings: 'Аккаунт и настройки', roadmaps: 'Учебный план', gpaCalc: 'Калькулятор GPA', portals: 'Порталы AOU', darkMode: 'Тёмная тема', signOut: 'Выйти' },
-      zh: { welcomeSubtitle: 'AOU 专注学术工作区', chooseRole: '选择身份', studentRole: '学生', instructorRole: '教师', support: '支持', language: '语言', navMenu: '导航', accountSettings: '账户与设置', roadmaps: '学习路线图', gpaCalc: 'GPA 计算器', portals: 'AOU 门户', darkMode: '深色模式', signOut: '退出登录' },
-      ja: { welcomeSubtitle: 'AOU 学術ワークスペース', chooseRole: '役割を選択', studentRole: '学生', instructorRole: '教員', support: 'サポート', language: '言語', navMenu: 'メニュー', accountSettings: 'アカウントと設定', roadmaps: '履修ロードマップ', gpaCalc: 'GPA 計算', portals: 'AOU ポータル', darkMode: 'ダークモード', signOut: 'サインアウト' },
-      ko: { welcomeSubtitle: 'AOU 통합 학업 워크스페이스', chooseRole: '역할 선택', studentRole: '학생', instructorRole: '교수', support: '지원', language: '언어', navMenu: '메뉴', accountSettings: '계정 및 설정', roadmaps: '학업 로드맵', gpaCalc: 'GPA 계산기', portals: 'AOU 포털', darkMode: '다크 모드', signOut: '로그아웃' },
-      pt: { welcomeSubtitle: 'Espaço Acadêmico AOU Unificado', chooseRole: 'Escolha seu perfil', studentRole: 'Estudante', instructorRole: 'Professor', support: 'Suporte', language: 'Idioma', navMenu: 'Menu', accountSettings: 'Conta e Configurações', roadmaps: 'Plano de Estudos', gpaCalc: 'Calculadora GPA', portals: 'Portais AOU', darkMode: 'Modo Escuro', signOut: 'Sair' },
-      it: { welcomeSubtitle: 'Spazio Accademico AOU Unificato', chooseRole: 'Scegli il tuo ruolo', studentRole: 'Studente', instructorRole: 'Docente', support: 'Supporto', language: 'Lingua', navMenu: 'Menu', accountSettings: 'Account e Impostazioni', roadmaps: 'Piano di Studi', gpaCalc: 'Calcolo GPA', portals: 'Portali AOU', darkMode: 'Modalità scura', signOut: 'Esci' },
-      sw: { welcomeSubtitle: 'Nafasi ya Masomo ya AOU', chooseRole: 'Chagua Wajibu Wako', studentRole: 'Mwanafunzi', instructorRole: 'Mwalimu', support: 'Msaada', language: 'Lugha', navMenu: 'Menyu', accountSettings: 'Akaunti na Mipangilio', roadmaps: 'Mpango wa Masomo', gpaCalc: 'Kikokotoo cha GPA', portals: 'Tovuti za AOU', darkMode: 'Hali ya Giza', signOut: 'Ondoka' },
-      tl: { welcomeSubtitle: 'Pinag-isang AOU Academic Workspace', chooseRole: 'Piliin ang Papel', studentRole: 'Mag-aaral', instructorRole: 'Guro', support: 'Suporta', language: 'Wika', navMenu: 'Menu', accountSettings: 'Account at Settings', roadmaps: 'Plano ng Pag-aaral', gpaCalc: 'GPA Calculator', portals: 'Mga Portal ng AOU', darkMode: 'Dark Mode', signOut: 'Mag-sign Out' }
+      tr: { welcomeSubtitle: 'AOU Akademik Çalışma Alanı', chooseRole: 'Rolünüzü Seçin', studentRole: 'Öğrenci', instructorRole: 'Eğitmen', support: 'Destek', appSupport: 'Uygulama Desteği', language: 'Dil', navMenu: 'Menü', accountSettings: 'Hesap ve Ayarlar', roadmaps: 'Ders Planı', gpaCalc: 'Not Ortalaması', portals: 'AOU Portalları', darkMode: 'Karanlık Mod', signOut: 'Çıkış Yap' },
+      de: { welcomeSubtitle: 'Fokussierter AOU-Studienbereich', chooseRole: 'Rolle wählen', studentRole: 'Studierende', instructorRole: 'Lehrkraft', support: 'Support', appSupport: 'App-Support', language: 'Sprache', navMenu: 'Menü', accountSettings: 'Konto & Einstellungen', roadmaps: 'Studienplan', gpaCalc: 'GPA-Rechner', portals: 'AOU-Portale', darkMode: 'Dunkelmodus', signOut: 'Abmelden' },
+      id: { welcomeSubtitle: 'Ruang Akademik AOU Terpadu', chooseRole: 'Pilih Peran Anda', studentRole: 'Mahasiswa', instructorRole: 'Dosen', support: 'Bantuan', appSupport: 'Dukungan Aplikasi', language: 'Bahasa', navMenu: 'Menu', accountSettings: 'Akun & Pengaturan', roadmaps: 'Rencana Studi', gpaCalc: 'Kalkulator IPK', portals: 'Portal AOU', darkMode: 'Mode Gelap', signOut: 'Keluar' },
+      ms: { welcomeSubtitle: 'Ruang Akademik AOU Bersepadu', chooseRole: 'Pilih Peranan Anda', studentRole: 'Pelajar', instructorRole: 'Pensyarah', support: 'Sokongan', appSupport: 'Sokongan Aplikasi', language: 'Bahasa', navMenu: 'Menu', accountSettings: 'Akaun & Tetapan', roadmaps: 'Pelan Pengajian', gpaCalc: 'Kalkulator GPA', portals: 'Portal AOU', darkMode: 'Mod Gelap', signOut: 'Log Keluar' },
+      hi: { welcomeSubtitle: 'एकीकृत AOU शैक्षणिक कार्यक्षेत्र', chooseRole: 'अपनी भूमिका चुनें', studentRole: 'छात्र', instructorRole: 'प्रशिक्षक', support: 'सहायता', appSupport: 'ऐप सहायता', language: 'भाषा', navMenu: 'मेनू', accountSettings: 'खाता और सेटिंग्स', roadmaps: 'अध्ययन योजना', gpaCalc: 'GPA कैलकुलेटर', portals: 'AOU पोर्टल', darkMode: 'डार्क मोड', signOut: 'साइन आउट' },
+      bn: { welcomeSubtitle: 'সমন্বিত AOU একাডেমিক ওয়ার্কস্পেস', chooseRole: 'আপনার ভূমিকা নির্বাচন করুন', studentRole: 'শিক্ষার্থী', instructorRole: 'প্রশিক্ষক', support: 'সহায়তা', appSupport: 'অ্যাপ সাপোর্ট', language: 'ভাষা', navMenu: 'মেনু', accountSettings: 'অ্যাকাউন্ট ও সেটিংস', roadmaps: 'অধ্যয়ন পরিকল্পনা', gpaCalc: 'GPA ক্যালকুলেটর', portals: 'AOU পোর্টাল', darkMode: 'ডার্ক মোড', signOut: 'সাইন আউট' },
+      ru: { welcomeSubtitle: 'Единое академическое пространство AOU', chooseRole: 'Выберите роль', studentRole: 'Студент', instructorRole: 'Преподаватель', support: 'Поддержка', appSupport: 'Поддержка приложения', language: 'Язык', navMenu: 'Меню', accountSettings: 'Аккаунт и настройки', roadmaps: 'Учебный план', gpaCalc: 'Калькулятор GPA', portals: 'Порталы AOU', darkMode: 'Тёмная тема', signOut: 'Выйти' },
+      zh: { welcomeSubtitle: 'AOU 专注学术工作区', chooseRole: '选择身份', studentRole: '学生', instructorRole: '教师', support: '支持', appSupport: '应用支持', language: '语言', navMenu: '导航', accountSettings: '账户与设置', roadmaps: '学习路线图', gpaCalc: 'GPA 计算器', portals: 'AOU 门户', darkMode: '深色模式', signOut: '退出登录' },
+      ja: { welcomeSubtitle: 'AOU 学術ワークスペース', chooseRole: '役割を選択', studentRole: '学生', instructorRole: '教員', support: 'サポート', appSupport: 'アプリサポート', language: '言語', navMenu: 'メニュー', accountSettings: 'アカウントと設定', roadmaps: '履修ロードマップ', gpaCalc: 'GPA 計算', portals: 'AOU ポータル', darkMode: 'ダークモード', signOut: 'サインアウト' },
+      ko: { welcomeSubtitle: 'AOU 통합 학업 워크스페이스', chooseRole: '역할 선택', studentRole: '학생', instructorRole: '교수', support: '지원', appSupport: '앱 지원', language: '언어', navMenu: '메뉴', accountSettings: '계정 및 설정', roadmaps: '학업 로드맵', gpaCalc: 'GPA 계산기', portals: 'AOU 포털', darkMode: '다크 모드', signOut: '로그아웃' },
+      pt: { welcomeSubtitle: 'Espaço Acadêmico AOU Unificado', chooseRole: 'Escolha seu perfil', studentRole: 'Estudante', instructorRole: 'Professor', support: 'Suporte', appSupport: 'Suporte do App', language: 'Idioma', navMenu: 'Menu', accountSettings: 'Conta e Configurações', roadmaps: 'Plano de Estudos', gpaCalc: 'Calculadora GPA', portals: 'Portais AOU', darkMode: 'Modo Escuro', signOut: 'Sair' },
+      it: { welcomeSubtitle: 'Spazio Accademico AOU Unificato', chooseRole: 'Scegli il tuo ruolo', studentRole: 'Studente', instructorRole: 'Docente', support: 'Supporto', appSupport: 'Supporto App', language: 'Lingua', navMenu: 'Menu', accountSettings: 'Account e Impostazioni', roadmaps: 'Piano di Studi', gpaCalc: 'Calcolo GPA', portals: 'Portali AOU', darkMode: 'Modalità scura', signOut: 'Esci' },
+      sw: { welcomeSubtitle: 'Nafasi ya Masomo ya AOU', chooseRole: 'Chagua Wajibu Wako', studentRole: 'Mwanafunzi', instructorRole: 'Mwalimu', support: 'Msaada', appSupport: 'Msaada wa Programu', language: 'Lugha', navMenu: 'Menyu', accountSettings: 'Akaunti na Mipangilio', roadmaps: 'Mpango wa Masomo', gpaCalc: 'Kikokotoo cha GPA', portals: 'Tovuti za AOU', darkMode: 'Hali ya Giza', signOut: 'Ondoka' },
+      tl: { welcomeSubtitle: 'Pinag-isang AOU Academic Workspace', chooseRole: 'Piliin ang Papel', studentRole: 'Mag-aaral', instructorRole: 'Guro', support: 'Suporta', appSupport: 'Suporta sa App', language: 'Wika', navMenu: 'Menu', accountSettings: 'Account at Settings', roadmaps: 'Plano ng Pag-aaral', gpaCalc: 'GPA Calculator', portals: 'Mga Portal ng AOU', darkMode: 'Dark Mode', signOut: 'Mag-sign Out' }
     };
 
     function t(code) {
@@ -1020,178 +1061,397 @@
       return SIS_GRADES.find((g) => p >= g.minPct) || SIS_GRADES[SIS_GRADES.length - 1];
     }
 
-    const c = (code, title, credits, category, stage, prereq = []) => ({ code, title, credits, category, stage, prereq });
+    const c = (code, title, credits, category, stage, prereq = [], titleAr = '') => ({ code, title, titleAr, credits, category, stage, prereq });
 
-    // All 10 AOU Majors with full prerequisites & semester stages
+    // All 10 AOU Tracks (Year 1 Sem 1 -> Stage 1 .. Year 4 Sem 2 -> Stage 8)
     const MAJORS = [
       {
-        id: 'cs', name: 'Computer Science', nameAr: 'علوم الحاسب الآلي', totalCredits: 130,
+        id: 'itc', name: 'Information Technology & Computing (ITC)', nameAr: 'تقنية المعلومات والحوسبة', totalCredits: 131,
         courses: [
-          c('GR101','Independent Study Skills',3,'GENERAL',1),
-          c('AR111','Arabic Communication Skills I',3,'GENERAL',1),
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('TU170','Learning Online & Computing',3,'GENERAL',1),
-          c('MT129','Calculus and Probability',4,'MATH',1,['EL111']),
-          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111']),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129']),
-          c('MT132','Linear Algebra',4,'MATH',2,['MT129']),
-          c('TM103','Computer Organization & Architecture',4,'CORE',3,['EL111','TU170']),
-          c('TM105','Introduction to Programming',4,'CORE',3,['EL111','TU170']),
-          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112','TU170']),
-          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111']),
-          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105']),
-          c('M269','Algorithms, Data Structures & Computability',8,'CORE',4,['M251','MT131']),
-          c('TM240','Computer Graphics & Multimedia',4,'CORE',5,['TM112','MT132']),
-          c('TM298','Operating Systems',4,'CORE',5,['TM103','TM112']),
-          c('TM351','Data Management & Analysis',8,'CORE',6,['M251','TM112']),
-          c('TM354','Software Engineering',8,'CORE',6,['M251']),
-          c('TM366','Artificial Intelligence',8,'CORE',6,['M269']),
-          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TM354','M269']),
-          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'])
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('MT129','Calculus and Probability',4,'MATH',1,['EL111'],'التفاضل والتكامل والاحتمالات'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('TM103','Computer Organization & Architecture',4,'CORE',2,['EL111','TU170'],'تنظيم ومعمارية الحاسب'),
+          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129'],'الرياضيات المتقطعة'),
+          c('UNI-ELEC','University Requirement / Elective',3,'ELECTIVE',2,[],'متطلب جامعة / مقرر اختياري'),
+
+          c('TM105','Introduction to Programming',4,'CORE',3,['EL111','TU170'],'مقدمة في البرمجة'),
+          c('MT132','Linear Algebra',4,'MATH',3,['MT129'],'الجبر الخطي'),
+          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112','TU170'],'مقدمة في الحوسبة وتقنية المعلومات ١'),
+
+          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111'],'مقدمة في الحوسبة وتقنية المعلومات ٢'),
+          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105'],'البرمجة كائنية التوجه بلغة جافا'),
+          c('FAC-ELEC-1','Faculty Requirements / Electives',3,'ELECTIVE',4,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('M269','Algorithms, Data Structures & Computability',8,'CORE',5,['M251','MT131'],'الخوارزميات وهياكل البيانات'),
+          c('T215A','Communication & Information Technologies I',8,'CORE',5,['TM112'],'تقنيات الاتصالات والمعلومات ١'),
+
+          c('T215B','Communication & Information Technologies II',8,'CORE',6,['T215A'],'تقنيات الاتصالات والمعلومات ٢'),
+          c('TM351','Data Management & Analysis',8,'CORE',6,['M251','TM112'],'إدارة وتحليل البيانات'),
+          c('FAC-ELEC-2','Faculty Requirements / Electives',3,'ELECTIVE',6,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM355','Communications Technology',8,'CORE',7,['T215B'],'تقنية الاتصالات'),
+          c('TM354','Software Engineering',8,'CORE',7,['M251'],'هندسة البرمجيات'),
+          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TM354','M269'],'مشروع التخرج ١'),
+
+          c('CAS400','Computing & IT Capstone Seminar',4,'CORE',8,['TM354'],'ندوة الحوسبة المتقدمة'),
+          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'],'مشروع التخرج ٢')
         ]
       },
       {
-        id: 'itc', name: 'Information Technology & Computing (ITC)', nameAr: 'تقنية المعلومات والحوسبة (ITC)', totalCredits: 131,
+        id: 'cs', name: 'Computer Science Track', nameAr: 'علوم الحاسب', totalCredits: 130,
         courses: [
-          c('GR101','Independent Study Skills',3,'GENERAL',1),
-          c('AR111','Arabic Communication Skills I',3,'GENERAL',1),
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('TU170','Learning Online & Computing',3,'GENERAL',1),
-          c('MT129','Calculus and Probability',4,'MATH',1,['EL111']),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129']),
-          c('TM105','Introduction to Programming',4,'CORE',3,['EL111']),
-          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112']),
-          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111']),
-          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105']),
-          c('M269','Algorithms & Data Structures',8,'CORE',5,['M251','MT131']),
-          c('TM352','Web, Mobile & Cloud Technologies',8,'CORE',6,['TM112','M251']),
-          c('TM354','Software Engineering',8,'CORE',6,['M251']),
-          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TM354']),
-          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'])
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('MT129','Calculus and Probability',4,'MATH',1,['EL111'],'التفاضل والتكامل والاحتمالات'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129'],'الرياضيات المتقطعة'),
+          c('TM105','Introduction to Programming',4,'CORE',2,['EL111','TU170'],'مقدمة في البرمجة'),
+          c('UNI-ELEC','University Requirement / Elective',3,'ELECTIVE',2,[],'متطلب جامعة / مقرر اختياري'),
+
+          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112','TU170'],'مقدمة في الحوسبة وتقنية المعلومات ١'),
+          c('MT132','Linear Algebra',4,'MATH',3,['MT129'],'الجبر الخطي'),
+          c('M251','Object-Oriented Programming using Java',8,'CORE',3,['TM105'],'البرمجة كائنية التوجه بلغة جافا'),
+
+          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111'],'مقدمة في الحوسبة وتقنية المعلومات ٢'),
+          c('TM103','Computer Organization & Architecture',4,'CORE',4,['TM111'],'تنظيم ومعمارية الحاسب'),
+          c('M269','Algorithms, Data Structures & Computability',8,'CORE',4,['M251','MT131'],'الخوارزميات وهياكل البيانات'),
+
+          c('T227','Change, Strategy & Projects at Work',8,'CORE',5,['TM112'],'التغيير والاستراتيجية والمشاريع'),
+          c('TM240','Computer Graphics & Multimedia',4,'CORE',5,['TM112','MT132'],'رسوميات الحاسب والوسائط المتعددة'),
+          c('TM298','Operating Systems',4,'CORE',5,['TM103','TM112'],'نظم التشغيل'),
+
+          c('TM351','Data Management & Analysis',8,'CORE',6,['M251','TM112'],'إدارة وتحليل البيانات'),
+          c('TM354','Software Engineering',8,'CORE',6,['M251'],'هندسة البرمجيات'),
+
+          c('TM366','Artificial Intelligence',8,'CORE',7,['M269'],'الذكاء الاصطناعي'),
+          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TM354','M269'],'مشروع التخرج ١'),
+          c('FAC-ELEC-1','Faculty Requirements / Electives',3,'ELECTIVE',7,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM471-B','Graduation Project Part II (TM471-2)',4,'GRADUATION',8,['TM471-A'],'مشروع التخرج ٢'),
+          c('CAS400','Computer Science Capstone Seminar',4,'CORE',8,['TM354'],'ندوة علوم الحاسب'),
+          c('FAC-ELEC-2','Faculty Requirements / Electives',3,'ELECTIVE',8,[],'متطلبات كلية / مقررات اختيارية')
         ]
       },
       {
-        id: 'netsec', name: 'Networking & Security', nameAr: 'الشبكات والأمن السيبراني', totalCredits: 130,
+        id: 'netsec', name: 'Networking and Security Track', nameAr: 'الشبكات وأمن المعلومات', totalCredits: 130,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('TU170','Learning Online & Computing',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('MT129','Calculus and Probability',4,'MATH',2,['EL111']),
-          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112']),
-          c('T216A','Cisco Networking (CCNA) Part I',8,'CORE',4,['TM111']),
-          c('T216B','Cisco Networking (CCNA) Part II',8,'CORE',5,['T216A']),
-          c('T316','Advanced Routing & Switching (CCNP)',8,'CORE',6,['T216B']),
-          c('T318','Applied Network Security',8,'CORE',6,['T216B']),
-          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['T318','T316']),
-          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'])
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('TM111','Introduction to Computing & IT I',8,'CORE',2,['EL112','TU170'],'مقدمة في الحوسبة وتقنية المعلومات ١'),
+          c('MT129','Calculus and Probability',4,'MATH',2,['EL111'],'التفاضل والتكامل والاحتمالات'),
+
+          c('TM105','Introduction to Programming',4,'CORE',3,['EL111','TU170'],'مقدمة في البرمجة'),
+          c('MT131','Discrete Mathematics',4,'MATH',3,['MT129'],'الرياضيات المتقطعة'),
+          c('TM112','Introduction to Computing & IT II',8,'CORE',3,['TM111'],'مقدمة في الحوسبة وتقنية المعلومات ٢'),
+          c('UNI-ELEC','University Requirement / Elective',3,'ELECTIVE',3,[],'متطلب جامعة / مقرر اختياري'),
+
+          c('T216A','Cisco Networking (CCNA) Part I',8,'CORE',4,['TM111'],'شبكات سيسكو ١'),
+          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105'],'البرمجة كائنية التوجه بلغة جافا'),
+          c('MT132','Linear Algebra',4,'MATH',4,['MT129'],'الجبر الخطي'),
+
+          c('T227','Change, Strategy & Projects at Work',8,'CORE',5,['TM112'],'التغيير والاستراتيجية والمشاريع'),
+          c('T216B','Cisco Networking (CCNA) Part II',8,'CORE',5,['T216A'],'شبكات سيسكو ٢'),
+          c('TM103','Computer Organization & Architecture',4,'CORE',5,['TM112'],'تنظيم ومعمارية الحاسب'),
+
+          c('T316','Advanced Routing & Switching',8,'CORE',6,['T216B'],'التوجيه والتبديل المتقدم'),
+          c('TM352','Web, Mobile & Cloud Technologies',8,'CORE',6,['M251','TM112'],'تقنيات الويب والجوال والسحابة'),
+          c('FAC-ELEC-1','Faculty Requirements / Electives',3,'ELECTIVE',6,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('T318','Applied Network Security',8,'CORE',7,['T216B'],'أمن الشبكات التطبيقي'),
+          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['T316'],'مشروع التخرج ١'),
+          c('FAC-ELEC-2','Faculty Requirements / Electives',3,'ELECTIVE',7,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'],'مشروع التخرج ٢'),
+          c('CAS400','Networking Capstone Seminar',4,'CORE',8,['T318'],'ندوة الشبكات والأمن')
         ]
       },
       {
-        id: 'webdev', name: 'Web Development', nameAr: 'تطوير الويب', totalCredits: 130,
+        id: 'compbiz', name: 'Computing with Business Track', nameAr: 'الحوسبة مع الأعمال', totalCredits: 130,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('TU170','Learning Online & Computing',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('TM105','Introduction to Programming',4,'CORE',3,['EL111']),
-          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112']),
-          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111']),
-          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105']),
-          c('TT284','Web Technologies',8,'CORE',5,['TM112','TM105']),
-          c('TM352','Web, Mobile & Cloud Technologies',8,'CORE',6,['TT284']),
-          c('TM356','Interaction Design & UX',8,'CORE',6,['TT284']),
-          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TT284']),
-          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('MT129','Calculus and Probability',4,'MATH',1,['EL111'],'التفاضل والتكامل والاحتمالات'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('TM105','Introduction to Programming',4,'CORE',2,['EL111','TU170'],'مقدمة في البرمجة'),
+          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129'],'الرياضيات المتقطعة'),
+          c('UNI-ELEC','University Requirement / Elective',3,'ELECTIVE',2,[],'متطلب جامعة / مقرر اختياري'),
+
+          c('BUS110','Introduction to Business Studies',8,'CORE',3,['EL112'],'مقدمة في دراسات الأعمال'),
+          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112','TU170'],'مقدمة في الحوسبة وتقنية المعلومات ١'),
+          c('MT132','Linear Algebra',4,'MATH',3,['MT129'],'الجبر الخطي'),
+
+          c('B207A','Shaping Business Opportunities I',8,'CORE',4,['BUS110'],'تشكيل فرص الأعمال ١'),
+          c('TM103','Computer Organization & Architecture',4,'CORE',4,['TM111'],'تنظيم ومعمارية الحاسب'),
+          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105'],'البرمجة كائنية التوجه بلغة جافا'),
+
+          c('B207B','Shaping Business Opportunities II',8,'CORE',5,['B207A'],'تشكيل فرص الأعمال ٢'),
+          c('M269','Algorithms, Data Structures & Computability',8,'CORE',5,['M251','MT131'],'الخوارزميات وهياكل البيانات'),
+          c('FAC-ELEC-1','Faculty Requirements / Electives',3,'ELECTIVE',5,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM352','Web, Mobile & Cloud Technologies',8,'CORE',6,['M251'],'تقنيات الويب والجوال والسحابة'),
+          c('BUS310','Strategic Management',8,'CORE',6,['B207B'],'الإدارة الاستراتيجية'),
+
+          c('TM351','Data Management & Analysis',8,'CORE',7,['M251'],'إدارة وتحليل البيانات'),
+          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['BUS310'],'مشروع التخرج ١'),
+          c('FAC-ELEC-2','Faculty Requirements / Electives',3,'ELECTIVE',7,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'],'مشروع التخرج ٢'),
+          c('CAS400','Computing & Business Capstone',4,'CORE',8,['TM351'],'ندوة الحوسبة والأعمال')
         ]
       },
       {
-        id: 'compbiz', name: 'Computing with Business', nameAr: 'الحوسبة مع إدارة الأعمال', totalCredits: 130,
+        id: 'webdev', name: 'Web Development Track', nameAr: 'تطوير الويب', totalCredits: 130,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('TM105','Introduction to Programming',4,'CORE',3,['EL111']),
-          c('BUS110','Introduction to Business',8,'CORE',3,['EL112']),
-          c('B207A','Shaping Business Opportunities I',8,'CORE',4,['BUS110']),
-          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105']),
-          c('B207B','Shaping Business Opportunities II',8,'CORE',5,['B207A']),
-          c('BUS310','Strategic Management',8,'CORE',6,['B207B']),
-          c('TM351','Data Management & Analysis',8,'CORE',6,['M251']),
-          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TM351','BUS310']),
-          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('MT129','Calculus and Probability',4,'MATH',1,['EL111'],'التفاضل والتكامل والاحتمالات'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('TM105','Introduction to Programming',4,'CORE',2,['EL111','TU170'],'مقدمة في البرمجة'),
+          c('MT131','Discrete Mathematics',4,'MATH',2,['MT129'],'الرياضيات المتقطعة'),
+          c('UNI-ELEC','University Requirement / Elective',3,'ELECTIVE',2,[],'متطلب جامعة / مقرر اختياري'),
+
+          c('TM103','Computer Organization & Architecture',4,'CORE',3,['EL111','TU170'],'تنظيم ومعمارية الحاسب'),
+          c('MT132','Linear Algebra',4,'MATH',3,['MT129'],'الجبر الخطي'),
+          c('TM111','Introduction to Computing & IT I',8,'CORE',3,['EL112','TU170'],'مقدمة في الحوسبة وتقنية المعلومات ١'),
+
+          c('TM112','Introduction to Computing & IT II',8,'CORE',4,['TM111'],'مقدمة في الحوسبة وتقنية المعلومات ٢'),
+          c('M251','Object-Oriented Programming using Java',8,'CORE',4,['TM105'],'البرمجة كائنية التوجه بلغة جافا'),
+          c('FAC-ELEC-1','Faculty Requirements / Electives',3,'ELECTIVE',4,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('M269','Algorithms, Data Structures & Computability',8,'CORE',5,['M251','MT131'],'الخوارزميات وهياكل البيانات'),
+          c('T227','Change, Strategy & Projects at Work',8,'CORE',5,['TM112'],'التغيير والاستراتيجية والمشاريع'),
+
+          c('TM354','Software Engineering',8,'CORE',6,['M251'],'هندسة البرمجيات'),
+          c('TT284','Web Technologies',8,'CORE',6,['TM112','TM105'],'تقنيات الويب'),
+          c('FAC-ELEC-2','Faculty Requirements / Electives',3,'ELECTIVE',6,[],'متطلبات كلية / مقررات اختيارية'),
+
+          c('TM352','Web, Mobile & Cloud Technologies',8,'CORE',7,['TT284'],'تقنيات الويب والجوال والسحابة'),
+          c('TM356','Interaction Design & User Experience',8,'CORE',7,['TT284'],'تصميم التفاعل وتجربة المستخدم'),
+          c('TM471-A','Graduation Project Part I',4,'GRADUATION',7,['TT284','TM354'],'مشروع التخرج ١'),
+
+          c('CAS400','Web Engineering Capstone',4,'CORE',8,['TM352'],'ندوة تطوير الويب'),
+          c('TM471-B','Graduation Project Part II',4,'GRADUATION',8,['TM471-A'],'مشروع التخرج ٢')
         ]
       },
       {
-        id: 'acct_en', name: 'Business Admin - Accounting (English)', nameAr: 'إدارة الأعمال - المحاسبة (إنجليزي)', totalCredits: 132,
+        id: 'acct_ar', name: 'Accounting – Arabic', nameAr: 'المحاسبة عربي', totalCredits: 129,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('BUS110','Introduction to Business',8,'CORE',2,['EL112']),
-          c('STAT201','Business Statistics',3,'MATH',3,['EL111']),
-          c('B124','Fundamentals of Accounting',4,'CORE',3,['EL112']),
-          c('ACCT201','Financial Accounting I',4,'CORE',4,['B124']),
-          c('ACCT202','Financial Accounting II',4,'CORE',5,['ACCT201']),
-          c('ACCT301','Intermediate Accounting I',4,'CORE',6,['ACCT202']),
-          c('ACCT340','Auditing Principles',4,'CORE',7,['ACCT301']),
-          c('BUS490','Business Capstone Project',4,'GRADUATION',8,['ACCT340'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111E','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('ECON201','Principles of Microeconomics',3,'CORE',1,[],'مبادئ الاقتصاد الجزئي'),
+          c('ACCT201','Principles of Financial Accounting I',3,'CORE',1,[],'مبادئ المحاسبة المالية ١'),
+          c('MATH201','Mathematics for Business',3,'MATH',1,[],'رياضيات الأعمال'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112E','English Communication Skills II',3,'GENERAL',2,['EL111E'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',2,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('ECON202','Principles of Macroeconomics',3,'CORE',2,['ECON201'],'مبادئ الاقتصاد الكلي'),
+          c('ACCT202','Principles of Financial Accounting II',3,'CORE',2,['ACCT201'],'مبادئ المحاسبة المالية ٢'),
+          c('STAT201','Business Statistics',3,'MATH',2,['MATH201'],'الإحصاء للأعمال'),
+
+          c('MGT201','Principles of Management',3,'CORE',3,[],'مبادئ الإدارة'),
+          c('ACCT320','Cost Accounting',3,'CORE',3,['ACCT202'],'محاسبة التكاليف'),
+          c('ACCT307','Accounting Information Systems',3,'CORE',3,['ACCT202','TU170'],'نظم المعلومات المحاسبية'),
+          c('FIN301','Financial Management I',3,'CORE',3,['ACCT202'],'الإدارة المالية ١'),
+          c('LAW301','Commercial Law',3,'CORE',3,[],'القانون التجاري'),
+          c('ELEC-1','University / Free Elective',3,'ELECTIVE',3,[],'مقرر اختياري ١'),
+
+          c('MGT202','Organizational Behavior',3,'CORE',4,['MGT201'],'السلوك التنظيمي'),
+          c('MIS201','Management Information Systems',3,'CORE',4,['TU170'],'نظم المعلومات الإدارية'),
+          c('ACCT322','Zakat & Tax Accounting',3,'CORE',4,['ACCT202'],'محاسبة الزكاة والضريبة'),
+          c('FIN302','Financial Management II',3,'CORE',4,['FIN301'],'الإدارة المالية ٢'),
+          c('MKT201','Principles of Marketing',3,'CORE',4,[],'مبادئ التسويق'),
+          c('ACCT250','Governmental & Non-Profit Accounting',3,'CORE',4,['ACCT202'],'المحاسبة الحكومية'),
+
+          c('ACCT305','Intermediate Accounting I',3,'CORE',5,['ACCT202'],'المحاسبة المتوسطة ١'),
+          c('ACCT301','Managerial Accounting',3,'CORE',5,['ACCT320'],'المحاسبة الإدارية'),
+          c('ACC330','Financial Statement Analysis',3,'CORE',5,['ACCT305'],'تحليل القوائم المالية'),
+          c('ACC340','Auditing Principles',3,'CORE',5,['ACCT305'],'أصول المراجعة'),
+          c('MGT301','Operations Management',3,'CORE',5,['MGT201'],'إدارة العمليات'),
+          c('ACC350','Specialized Accounting',3,'CORE',5,['ACCT305'],'المحاسبة المتخصصة'),
+
+          c('ACCT306','Intermediate Accounting II',3,'CORE',6,['ACCT305'],'المحاسبة المتوسطة ٢'),
+          c('ACCT311','Advanced Financial Accounting',3,'CORE',6,['ACCT305'],'المحاسبة المالية المتقدمة'),
+          c('ACCT345','Internal Auditing & Control',3,'CORE',6,['ACC340'],'المراجعة الداخلية والرقابة'),
+          c('ELEC-2','Major Elective I',3,'ELECTIVE',6,[],'مقرر اختياري تخصصي ١'),
+          c('ELEC-3','Major Elective II',3,'ELECTIVE',6,[],'مقرر اختياري تخصصي ٢'),
+
+          c('ACCT403','International Accounting Standards',3,'CORE',7,['ACCT306'],'معايير المحاسبة الدولية'),
+          c('ACCT401','Accounting Theory',3,'CORE',7,['ACCT306'],'نظرية المحاسبة'),
+          c('ACCT402','Corporate & Partnership Accounting',3,'CORE',7,['ACCT311'],'محاسبة الشركات'),
+          c('ACCT6/430','Graduation Research & Field Training',6,'GRADUATION',7,['ACCT311'],'مشروع التخرج والتدريب الميداني'),
+
+          c('ACCT413','Contemporary Issues in Accounting',3,'CORE',8,['ACCT401'],'قضايا معاصرة في المحاسبة'),
+          c('ACCT420','Islamic Financial Accounting',3,'CORE',8,['ACCT402'],'المحاسبة في المؤسسات الإسلامية'),
+          c('ACCT412','Strategic Auditing & Assurance',3,'CORE',8,['ACCT345'],'المراجعة الاستراتيجية والتأكيد')
         ]
       },
       {
-        id: 'acct_ar', name: 'Business Admin - Accounting (Arabic)', nameAr: 'إدارة الأعمال - المحاسبة (عربي)', totalCredits: 132,
+        id: 'acct_en', name: 'Accounting Track – English', nameAr: 'المحاسبة إنجليزي', totalCredits: 132,
         courses: [
-          c('AR111','Arabic Communication Skills I',3,'GENERAL',1),
-          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111']),
-          c('BUS110','Introduction to Business (Arabic)',8,'CORE',2),
-          c('MATH201','Business Mathematics',3,'MATH',3),
-          c('STAT201','Business Statistics',3,'MATH',4,['MATH201']),
-          c('ACCT201','Financial Accounting I',4,'CORE',4),
-          c('ACCT202','Financial Accounting II',4,'CORE',5,['ACCT201']),
-          c('ACCT322','Zakat & Tax Accounting',4,'CORE',6,['ACCT202']),
-          c('ACCT340','Auditing & Assurance',4,'CORE',7,['ACCT322']),
-          c('BUS490','Graduation Project in Accounting',4,'GRADUATION',8,['ACCT340'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('BUS101','Introduction to Business Principles I',4,'CORE',1,[],'مبادئ إدارة الأعمال ١'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('ELEC-1','University Requirement / Elective I',3,'ELECTIVE',2,[],'متطلب اختياري ١'),
+          c('BUS102','Introduction to Business Principles II',4,'CORE',2,['BUS101'],'مبادئ إدارة الأعمال ٢'),
+          c('ELEC-2','University Requirement / Elective II',3,'ELECTIVE',2,[],'متطلب اختياري ٢'),
+
+          c('BUS110','An Introduction to Business Studies',8,'CORE',3,['BUS102'],'مقدمة في دراسات الأعمال'),
+          c('LB170','Communication Skills for Business',8,'CORE',3,['EL112'],'مهارات التواصل للأعمال'),
+
+          c('B124','Fundamentals of Accounting',8,'CORE',4,['BUS110'],'أساسيات المحاسبة'),
+          c('FAC-ELEC-1','Faculty Elective I',4,'ELECTIVE',4,[],'اختياري كلية ١'),
+          c('FAC-ELEC-2','Faculty Elective II',4,'ELECTIVE',4,[],'اختياري كلية ٢'),
+
+          c('B207A','Shaping Business Opportunities I',8,'CORE',5,['BUS110'],'تشكيل فرص الأعمال ١'),
+          c('B291','Financial Accounting',8,'CORE',5,['B124'],'المحاسبة المالية'),
+
+          c('B207B','Shaping Business Opportunities II',8,'CORE',6,['B207A'],'تشكيل فرص الأعمال ٢'),
+          c('B292','Management Accounting',8,'CORE',6,['B124'],'المحاسبة الإدارية'),
+
+          c('BUS310','Strategic Management',8,'CORE',7,['B207B'],'الإدارة الاستراتيجية'),
+          c('ACC300','Accounting Information Systems',4,'CORE',7,['B291'],'نظم المعلومات المحاسبية'),
+          c('ACC302','Auditing & Governance',4,'CORE',7,['B291'],'المراجعة والحوكمة'),
+
+          c('B326','Advanced Financial Accounting & Reporting',8,'CORE',8,['B291'],'التقارير المالية المتقدمة'),
+          c('B392','Corporate Finance & Decision Making',8,'CORE',8,['B292'],'تمويل الشركات واتخاذ القرار'),
+          c('BAS400','Business Graduation Capstone',4,'GRADUATION',8,['BUS310'],'مشروع تخرج الأعمال')
         ]
       },
       {
-        id: 'mkt', name: 'Business Admin - Marketing', nameAr: 'إدارة الأعمال - التسويق', totalCredits: 130,
+        id: 'mkt', name: 'Marketing Track', nameAr: 'التسويق', totalCredits: 132,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('BUS110','Introduction to Business',8,'CORE',2,['EL112']),
-          c('STAT201','Business Statistics',3,'MATH',3,['EL111']),
-          c('MKT201','Principles of Marketing',4,'CORE',4,['BUS110']),
-          c('MKT205','Consumer Behavior',4,'CORE',5,['MKT201']),
-          c('MKT302','Marketing Research',4,'CORE',6,['MKT201','STAT201']),
-          c('MKT305','Digital & Social Media Marketing',4,'CORE',7,['MKT205']),
-          c('BUS490','Marketing Capstone Project',4,'GRADUATION',8,['MKT302','MKT305'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('BUS101','Introduction to Business Principles I',4,'CORE',1,[],'مبادئ إدارة الأعمال ١'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('ELEC-1','University Requirement / Elective I',3,'ELECTIVE',2,[],'متطلب اختياري ١'),
+          c('BUS102','Introduction to Business Principles II',4,'CORE',2,['BUS101'],'مبادئ إدارة الأعمال ٢'),
+          c('ELEC-2','University Requirement / Elective II',3,'ELECTIVE',2,[],'متطلب اختياري ٢'),
+
+          c('BUS110','An Introduction to Business Studies',8,'CORE',3,['BUS102'],'مقدمة في دراسات الأعمال'),
+          c('LB170','Communication Skills for Business',8,'CORE',3,['EL112'],'مهارات التواصل للأعمال'),
+
+          c('B122','An Introduction to Retail Management & Marketing',8,'CORE',4,['BUS110'],'مقدمة في التجزئة والتسويق'),
+          c('FAC-ELEC-1','Faculty Elective I',4,'ELECTIVE',4,[],'اختياري كلية ١'),
+          c('FAC-ELEC-2','Faculty Elective II',4,'ELECTIVE',4,[],'اختياري كلية ٢'),
+
+          c('B207A','Shaping Business Opportunities I',8,'CORE',5,['BUS110'],'تشكيل فرص الأعمال ١'),
+          c('B205A','Exploring Innovation & Entrepreneurship I',8,'CORE',5,['B122'],'الابتكار وريادة الأعمال ١'),
+
+          c('B207B','Shaping Business Opportunities II',8,'CORE',6,['B207A'],'تشكيل فرص الأعمال ٢'),
+          c('B205B','Exploring Innovation & Entrepreneurship II',8,'CORE',6,['B205A'],'الابتكار وريادة الأعمال ٢'),
+
+          c('BUS310','Strategic Management',8,'CORE',7,['B207B'],'الإدارة الاستراتيجية'),
+          c('B324','Marketing & Society',8,'CORE',7,['B207B'],'التسويق والمجتمع'),
+
+          c('B327','Creating Futures: Sustainable Enterprise',8,'CORE',8,['BUS310'],'استدامة المشاريع المستقبلية'),
+          c('MKT331','Digital Marketing Analytics',4,'CORE',8,['B324'],'تحليلات التسويق الرقمي'),
+          c('MKT332','Brand Strategy & Consumer Insights',4,'CORE',8,['B324'],'استراتيجية العلامة وسلوك المستهلك'),
+          c('BAS400','Business Graduation Capstone',4,'GRADUATION',8,['BUS310'],'مشروع تخرج الأعمال')
         ]
       },
       {
-        id: 'sys_mgt', name: 'Business Admin - Systems / Management', nameAr: 'إدارة الأعمال - النظم الإدارية', totalCredits: 130,
+        id: 'sys_mgt', name: 'Systems Track', nameAr: 'الأنظمة', totalCredits: 132,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('TU170','Learning Online & Computing',3,'GENERAL',1),
-          c('BUS110','Introduction to Business',8,'CORE',2,['EL111']),
-          c('MGT201','Principles of Management',3,'CORE',3,['BUS110']),
-          c('MIS201','Management Information Systems',4,'CORE',4,['BUS110','TU170']),
-          c('MIS301','Enterprise Systems & Analytics',4,'CORE',6,['MIS201']),
-          c('BUS310','Strategic Management',4,'CORE',7,['MGT201']),
-          c('BUS490','Systems & Management Capstone',4,'GRADUATION',8,['MIS301','BUS310'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('GR101','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('BUS101','Introduction to Business Principles I',4,'CORE',1,[],'مبادئ إدارة الأعمال ١'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('ELEC-1','University Requirement / Elective I',3,'ELECTIVE',2,[],'متطلب اختياري ١'),
+          c('BUS102','Introduction to Business Principles II',4,'CORE',2,['BUS101'],'مبادئ إدارة الأعمال ٢'),
+          c('ELEC-2','University Requirement / Elective II',3,'ELECTIVE',2,[],'متطلب اختياري ٢'),
+
+          c('BUS110','An Introduction to Business Studies',8,'CORE',3,['BUS102'],'مقدمة في دراسات الأعمال'),
+          c('LB170','Communication Skills for Business',8,'CORE',3,['EL112'],'مهارات التواصل للأعمال'),
+
+          c('B123','Management Practice & Systems',8,'CORE',4,['BUS110'],'ممارسات الإدارة والنظم'),
+          c('FAC-ELEC-1','Faculty Elective I',4,'ELECTIVE',4,[],'اختياري كلية ١'),
+          c('FAC-ELEC-2','Faculty Elective II',4,'ELECTIVE',4,[],'اختياري كلية ٢'),
+
+          c('B207A','Shaping Business Opportunities I',8,'CORE',5,['BUS110'],'تشكيل فرص الأعمال ١'),
+          c('SYS210','Business Information Systems',8,'CORE',5,['B123'],'نظم معلومات الأعمال'),
+
+          c('B207B','Shaping Business Opportunities II',8,'CORE',6,['B207A'],'تشكيل فرص الأعمال ٢'),
+          c('SYS280','Systems Thinking & Process Design',8,'CORE',6,['SYS210'],'التفكير النظمي وتصميم العمليات'),
+
+          c('BUS310','Strategic Management',8,'CORE',7,['B207B'],'الإدارة الاستراتيجية'),
+          c('SYS380','Enterprise Systems & Managing Complexity',8,'CORE',7,['SYS280'],'نظم المؤسسات وإدارة التعقيد'),
+
+          c('B325','Managing Across Organizational Boundaries',8,'CORE',8,['BUS310'],'الإدارة عبر الحدود التنظيمية'),
+          c('B327','Creating Futures: Sustainable Enterprise',8,'CORE',8,['BUS310'],'استدامة المشاريع المستقبلية'),
+          c('BAS400','Business Graduation Capstone',4,'GRADUATION',8,['BUS310'],'مشروع تخرج الأعمال')
         ]
       },
       {
-        id: 'ell', name: 'English Language & Literature', nameAr: 'اللغة الإنجليزية وآدابها', totalCredits: 128,
+        id: 'ell', name: 'English Language and Literature (ELL)', nameAr: 'اللغة الإنجليزية وآدابها', totalCredits: 128,
         courses: [
-          c('EL111','English Communication Skills I',3,'GENERAL',1),
-          c('AR111','Arabic Communication Skills I',3,'GENERAL',1),
-          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111']),
-          c('EL120','English Phonetics & Linguistics',4,'CORE',2,['EL111']),
-          c('EL121','The Short Story & Essay Writing',4,'CORE',2,['EL111']),
-          c('EL210','Advanced Reading & Writing',4,'CORE',3,['EL112']),
-          c('EL118','English Grammar & Syntax',4,'CORE',4,['EL120']),
-          c('U214A','Worlds of English Part I',8,'CORE',5,['EL120','EL118']),
-          c('U214B','Worlds of English Part II',8,'CORE',6,['U214A']),
-          c('E304A','Exploring English Grammar I',8,'CORE',7,['U214B']),
-          c('EL400','Senior Research Project in ELL',6,'GRADUATION',8,['E304A'])
+          c('AR111','Arabic Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالعربية ١'),
+          c('EL111','English Communication Skills I',3,'GENERAL',1,[],'مهارات الاتصال بالإنجليزية ١'),
+          c('TU170','Learning Online & Computing',3,'GENERAL',1,[],'الحوسبة والتعلم عبر الإنترنت'),
+          c('EL117','Writing Workshop & Composition',4,'CORE',1,[],'ورشة الكتابة والإنشاء'),
+          c('GR101/GR101EL','Independent Study Skills',3,'GENERAL',1,[],'مهارات التعلم الذاتي'),
+
+          c('AR112','Arabic Communication Skills II',3,'GENERAL',2,['AR111'],'مهارات الاتصال بالعربية ٢'),
+          c('EL112','English Communication Skills II',3,'GENERAL',2,['EL111'],'مهارات الاتصال بالإنجليزية ٢'),
+          c('EL120','English Phonetics and Linguistics',4,'CORE',2,['EL111'],'الصوتيات واللغويات الإنجليزية'),
+          c('EL121N','The Short Story & Essay Writing',4,'CORE',2,['EL117'],'القصة القصيرة وكتابة المقال'),
+          c('FR101/GR115','French I / General Culture Requirement',3,'ELECTIVE',2,[],'فرنسي ١ / متطلب ثقافة عامة'),
+
+          c('AA100A','The Arts Past and Present Part I',8,'CORE',3,['EL112'],'الفنون في الماضي والحاضر ١'),
+          c('U214A','Worlds of English Part I',8,'CORE',3,['EL120'],'عوالم اللغة الإنجليزية ١'),
+          c('EL119','Oral & Presentation Skills',4,'CORE',3,['EL112'],'مهارات التحدث والعرض'),
+
+          c('AA100B','The Arts Past and Present Part II',8,'CORE',4,['AA100A'],'الفنون في الماضي والحاضر ٢'),
+          c('U214B','Worlds of English Part II',8,'CORE',4,['U214A'],'عوالم اللغة الإنجليزية ٢'),
+          c('EL118','Reading & Academic Comprehension',4,'CORE',4,['EL112'],'القراءة والاستيعاب الأكاديمي'),
+
+          c('A230A','Reading and Studying Literature I',8,'CORE',5,['AA100B'],'قراءة ودراسة الأدب ١'),
+          c('E304A','Exploring English Grammar I',8,'CORE',5,['U214B'],'استكشاف قواعد الإنجليزية ١'),
+          c('EL122','Writing Research Papers',4,'CORE',5,['EL121N'],'كتابة الأبحاث الأكاديمية'),
+
+          c('A230B','Reading and Studying Literature II',8,'CORE',6,['A230A'],'قراءة ودراسة الأدب ٢'),
+          c('E304B','Exploring English Grammar II',8,'CORE',6,['E304A'],'استكشاف قواعد الإنجليزية ٢'),
+
+          c('ELL-Y4S1','Year 4 Course Slot I (Tap to Customize)',4,'GRADUATION',7,['A230B','E304B'],'مقرر السنة الرابعة · الفصل ١ (قابل للتعديل)'),
+          c('ELL-Y4S2','Year 4 Course Slot II / Senior Project (Tap to Customize)',4,'GRADUATION',8,['ELL-Y4S1'],'مقرر السنة الرابعة · الفصل ٢ / التخرج (قابل للتعديل)')
         ]
       }
     ];
@@ -1240,14 +1500,17 @@
       darkMode: false,
       fontScale: 1,
       branch: 'Riyadh',
-      majorId: 'cs',
+      majorId: 'itc',
       avatarDataUrl: '',
       studentTab: 'home',
       instructorTab: 'inst_home',
       drawerOpen: false,
       drawerSettingsTab: false,
       showSupportModal: false,
+      showAppSupportModal: false,
       showDownloadsModal: false,
+      showPrivacyModal: false,
+      privacyNotice: '',
       roadmapInspectCode: null,
       inspectedEmailId: null,
       emailTranslationMap: {},
@@ -1260,13 +1523,15 @@
       calSelectedDay: new Date().toISOString().slice(0, 10),
       showAlarmForm: false,
       manualAlarms: [
-        { id: 'al1', label: 'Morning Study Review', date: new Date().toISOString().slice(0, 10), time: '08:30', ringtone: 'chime', enabled: true, lastFiredKey: '' }
+        { id: 'al1', label: 'Morning Study Review', labelAr: 'مراجعة الدراسة الصباحية', date: new Date().toISOString().slice(0, 10), time: '08:30', ringtone: 'chime', enabled: true, lastFiredKey: '' }
       ],
       devSupportNotice: '',
       roadmapZoom: window.innerWidth < 600 ? 70 : 100,
       roadmapPanX: 0,
       roadmapPanY: 0,
       courseStatuses: {},
+      customCourseEdits: {},
+      customMajorCourses: {},
       gpaCourses: [
         { id: 'g1', code: 'M251', credits: 8, grade: 'A', pts: 4.0, isRetake: false, prevPts: 0 },
         { id: 'g2', code: 'TM112', credits: 8, grade: 'B+', pts: 3.5, isRetake: false, prevPts: 0 }
@@ -1349,6 +1614,12 @@
       if (!merged.courseStatuses || typeof merged.courseStatuses !== 'object' || Array.isArray(merged.courseStatuses)) {
         merged.courseStatuses = {};
       }
+      if (!merged.customCourseEdits || typeof merged.customCourseEdits !== 'object' || Array.isArray(merged.customCourseEdits)) {
+        merged.customCourseEdits = {};
+      }
+      if (!merged.customMajorCourses || typeof merged.customMajorCourses !== 'object' || Array.isArray(merged.customMajorCourses)) {
+        merged.customMajorCourses = {};
+      }
       if (!merged.emailTranslationMap || typeof merged.emailTranslationMap !== 'object') merged.emailTranslationMap = {};
       if (!merged.emailSuggestedReplyMap || typeof merged.emailSuggestedReplyMap !== 'object') merged.emailSuggestedReplyMap = {};
       if (!merged.studyAids || typeof merged.studyAids !== 'object') {
@@ -1372,6 +1643,12 @@
       merged.inspectedEmailId = null;
       merged.devSupportNotice = '';
       merged.gpaValidationError = '';
+      if (merged.authProvider === 'google_local') merged.authProvider = 'guest';
+      merged.showAppSupportModal = false;
+      merged.showSupportModal = false;
+      merged.showDownloadsModal = false;
+      merged.showPrivacyModal = false;
+      merged.privacyNotice = '';
       return merged;
     }
 
@@ -1424,6 +1701,7 @@
         GENERAL: 'var(--cat-general)',
         MATH: 'var(--cat-math)',
         CORE: 'var(--cat-core)',
+        ELECTIVE: 'var(--cat-elective)',
         GRADUATION: 'var(--cat-grad)'
       }[cat] || 'var(--cat-core)';
     }
@@ -1433,8 +1711,27 @@
         GENERAL: S.catGeneral,
         MATH: S.catMath,
         CORE: S.catCore,
+        ELECTIVE: S.catElective,
         GRADUATION: S.catGrad
       }[cat] || S.catCore;
+    }
+
+    function courseDisplayTitle(cr) {
+      return state.language === 'ar' && cr?.titleAr ? cr.titleAr : (cr?.title || '');
+    }
+
+    function getEffectiveMajorCourses(major) {
+      const customAdded = Array.isArray(state.customMajorCourses?.[major.id]) ? state.customMajorCourses[major.id] : [];
+      return [...major.courses, ...customAdded].map((cr) => {
+        const edit = state.customCourseEdits?.[`${major.id}:${cr.code}`];
+        if (!edit) return cr;
+        return Object.assign({}, cr, {
+          displayCode: edit.code || cr.code,
+          title: edit.title || cr.title,
+          titleAr: edit.titleAr || edit.title || cr.titleAr,
+          credits: Number.isFinite(Number(edit.credits)) && Number(edit.credits) > 0 ? Number(edit.credits) : cr.credits
+        });
+      });
     }
 
     function statusColor(st) {
@@ -1550,25 +1847,33 @@
             </div>
 
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <button id="btnGoogleSignIn" type="button" class="btn btn-primary" style="width:100%;">
-                <span>🔵</span><span>${esc(S.signInGoogle)}</span>
+              <button id="btnQuickEntry" type="button" class="btn btn-primary" style="width:100%;">
+                <span>🚀</span><span>${esc(S.quickEnter)} (${esc(state.role === 'STUDENT' ? S.studentRole : S.instructorRole)})</span>
               </button>
               <button id="btnMicrosoftSignIn" type="button" class="btn btn-outline" style="width:100%;">
                 <span>📧</span><span>${esc(S.signInMicrosoft)}</span>
               </button>
-              <button id="btnDemoEntry" type="button" class="btn btn-soft" style="width:100%;">
-                <span>▶️</span><span>${esc(S.tryDemo)} (${esc(state.role === 'STUDENT' ? S.studentRole : S.instructorRole)})</span>
-              </button>
+              <div class="muted" style="font-size:0.76rem;text-align:center;">${esc(S.msOptionalHint)}</div>
             </div>
-            <div id="authNotice" class="muted" style="margin-top:10px;text-align:center;font-size:0.8rem;"></div>
+            <div id="authNotice" class="muted" style="margin-top:8px;text-align:center;font-size:0.8rem;"></div>
           </div>
 
-          <button id="btnOpenDownloads" type="button" class="btn btn-outline btn-sm" style="margin-top:14px;">
-            <span>📲</span><span>${esc(S.getApps)}</span>
-          </button>
+          <div class="row" style="margin-top:14px;justify-content:center;">
+            <button id="btnOpenDownloads" type="button" class="btn btn-outline btn-sm">
+              <span>📲</span><span>${esc(S.getApps)}</span>
+            </button>
+            <button id="authAppSupportBtn" type="button" class="btn btn-outline btn-sm">
+              <span>🛠️</span><span>${esc(S.appSupport)}</span>
+            </button>
+            <button id="openPrivacyFromAuthBtn" type="button" class="btn btn-outline btn-sm">
+              <span>🛡️</span><span>${esc(S.privacyPolicy)}</span>
+            </button>
+          </div>
         </div>
         ${state.showSupportModal ? renderSupportModal(S) : ''}
+        ${state.showAppSupportModal ? renderAppSupportModal(S) : ''}
         ${state.showDownloadsModal ? renderDownloadsModal(S) : ''}
+        ${state.showPrivacyModal ? renderPrivacyModal(S) : ''}
       `;
     }
 
@@ -1622,7 +1927,6 @@
       return `
         <header class="topbar">
           <div class="row">
-            <button id="openDrawerBtn" type="button" class="btn btn-outline btn-sm" aria-label="${esc(S.navMenu)}" style="min-width:42px;min-height:42px;">☰</button>
             <img src="./icon.svg" alt="UniSync" style="width:34px;height:34px;border-radius:10px;" />
             <div>
               <div style="font-weight:800;line-height:1.1;">UniSync</div>
@@ -1631,6 +1935,7 @@
           </div>
           <div class="row">
             <button id="topThemeToggle" type="button" class="btn btn-outline btn-sm" aria-label="${esc(S.darkMode)}" title="${esc(S.darkMode)}">${state.darkMode ? '☀️' : '🌙'}</button>
+            <button id="openDrawerBtn" type="button" class="btn btn-outline btn-sm" aria-label="${esc(S.navMenu)}" style="min-width:42px;min-height:42px;">☰</button>
           </div>
         </header>
 
@@ -1649,7 +1954,9 @@
         ${state.inspectedEmailId ? renderEmailDetailModal(S) : ''}
         ${state.roadmapInspectCode ? renderCourseDetailModal(S) : ''}
         ${state.showSupportModal ? renderSupportModal(S) : ''}
+        ${state.showAppSupportModal ? renderAppSupportModal(S) : ''}
         ${state.showDownloadsModal ? renderDownloadsModal(S) : ''}
+        ${state.showPrivacyModal ? renderPrivacyModal(S) : ''}
         ${state.activeAlarm ? renderAlarmOverlay(S) : ''}
       `;
     }
@@ -1709,8 +2016,11 @@
                   </button>
                 `).join('')}
                 <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
-                <button id="drawerGoSettingsLink" type="button" class="drawer-nav-item">
-                  <span>⚙️</span><span>${esc(S.accountSettings)}</span>
+                <button id="drawerAppSupportBtn" type="button" class="drawer-nav-item">
+                  <span>🛠️</span><span>${esc(S.appSupport)}</span>
+                </button>
+                <button id="drawerPrivacyBtn" type="button" class="drawer-nav-item">
+                  <span>🛡️</span><span>${esc(S.privacyPolicy)}</span>
                 </button>
               ` : `
                 <div class="row" style="align-items:center;">
@@ -1774,6 +2084,15 @@
 
     function renderStudentHome(S) {
       const nextEv = [...state.events].sort((a, b) => a.ts - b.ts)[0];
+      const major = MAJORS.find((m) => m.id === state.majorId) || MAJORS[0];
+      const courses = getEffectiveMajorCourses(major);
+      const completedCredits = courses
+        .filter((cr) => (state.courseStatuses[`${major.id}:${cr.code}`] || 'NOT_STARTED') === 'COMPLETED')
+        .reduce((acc, cr) => acc + cr.credits, 0);
+      const majorPct = major.totalCredits ? Math.round((completedCredits / major.totalCredits) * 100) : 0;
+      const unreadCount = state.emails.filter((e) => !e.read).length;
+      const milestonesEarned = Math.floor(state.focusMinutesLogged / 30);
+
       return `
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div class="card" style="background:var(--primary);color:var(--on-primary);">
@@ -1789,19 +2108,31 @@
 
           <div class="grid-2">
             <div class="card" style="cursor:pointer;" data-nav="roadmaps">
-              <div style="font-weight:800;">🗺️ ${esc(S.roadmaps)}</div>
-              <div class="muted" style="margin-top:4px;">${esc(S.roadmapsSub)}</div>
+              <div class="between">
+                <strong>${esc(majorTitle(major))}</strong>
+                <span style="font-weight:800;color:var(--primary);">${majorPct}%</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">${completedCredits}/${major.totalCredits} ${esc(S.credits)} · ${esc(S.statusCompleted)}</div>
             </div>
             <div class="card" style="cursor:pointer;" data-nav="pomodoro">
-              <div style="font-weight:800;">⏱️ ${esc(S.pomodoro)}</div>
-              <div class="muted" style="margin-top:4px;">${state.focusMinutesLogged} ${esc(S.minStudied)}</div>
+              <div class="between">
+                <strong>${esc(S.focusMode)}</strong>
+                <span style="font-weight:800;color:var(--primary);">${state.focusMinutesLogged}m</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">🏅 ${milestonesEarned}× · ${esc(S.milestoneLabel)}</div>
             </div>
-            <div class="card" style="cursor:pointer;" data-nav="gpa">
-              <div style="font-weight:800;">🧮 ${esc(S.gpaCalc)}</div>
-              <div class="muted" style="margin-top:4px;">${esc(S.gpaSub)}</div>
+            <div class="card" style="cursor:pointer;" data-nav="inbox">
+              <div class="between">
+                <strong>${esc(S.inbox)}</strong>
+                <span style="font-weight:800;color:var(--primary);">${unreadCount}</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">${esc(S.unreadBadge)}</div>
             </div>
             <div class="card" style="cursor:pointer;" data-nav="forum">
-              <div style="font-weight:800;">📝 ${esc(S.forum)}</div>
+              <div class="between">
+                <strong>${esc(S.forum)}</strong>
+                <span style="font-weight:800;color:var(--primary);">${state.forumPosts.length}</span>
+              </div>
               <div class="muted" style="margin-top:4px;">${esc(S.forumIntro)}</div>
             </div>
           </div>
@@ -2205,11 +2536,14 @@
 
     function renderRoadmapScreen(S) {
       const major = MAJORS.find((m) => m.id === state.majorId) || MAJORS[0];
+      const courses = getEffectiveMajorCourses(major);
       const stagesMap = {};
-      major.courses.forEach((cr) => {
-        (stagesMap[cr.stage] = stagesMap[cr.stage] || []).push(cr);
+      for (let st = 1; st <= 8; st++) stagesMap[st] = [];
+      courses.forEach((cr) => {
+        const st = Math.max(1, Math.min(8, Number(cr.stage) || 1));
+        stagesMap[st].push(cr);
       });
-      const stageKeys = Object.keys(stagesMap).map(Number).sort((a, b) => a - b);
+      const stageKeys = [1, 2, 3, 4, 5, 6, 7, 8];
 
       const nodeW = 184, nodeH = 104, colGap = 76, rowGap = 24, pad = 20, headerBand = 42;
       const layouts = [];
@@ -2230,15 +2564,15 @@
 
       const boardW = pad * 2 + stageKeys.length * nodeW + Math.max(0, stageKeys.length - 1) * colGap;
       const boardH = pad * 2 + headerBand + maxRows * nodeH + Math.max(0, maxRows - 1) * rowGap;
-      const categories = [...new Set(major.courses.map((cr) => cr.category))];
+      const categories = [...new Set(courses.map((cr) => cr.category))];
 
-      const completedCredits = major.courses
+      const completedCredits = courses
         .filter((cr) => (state.courseStatuses[`${major.id}:${cr.code}`] || 'NOT_STARTED') === 'COMPLETED')
         .reduce((acc, cr) => acc + cr.credits, 0);
 
       const paths = [];
       layouts.forEach((target) => {
-        target.course.prereq.forEach((pCode, idx) => {
+        (target.course.prereq || []).forEach((pCode, idx) => {
           const src = byCode[pCode];
           if (!src) return;
           const x1 = src.x + nodeW;
@@ -2259,15 +2593,15 @@
               <h2 style="margin:0;font-size:1.12rem;">🗺️ ${esc(S.roadmapTitle)}</h2>
               <div id="zoomPercentText" class="muted" style="font-weight:700;color:var(--primary);">${esc(S.zoom)}: ${Math.round(state.roadmapZoom)}%</div>
             </div>
-            <div class="row" style="gap:6px;">
-              <button id="zoomZeroBtn" type="button" class="btn btn-outline btn-sm">0%</button>
-              <button id="zoomOutBtn" type="button" class="btn btn-outline btn-sm">−</button>
-              <button id="zoomInBtn" type="button" class="btn btn-outline btn-sm">+</button>
-              <button id="zoomResetBtn" type="button" class="btn btn-outline btn-sm">↺</button>
+            <div class="row" style="gap:6px;flex-wrap:nowrap;">
+              <button id="zoomOutBtn" type="button" class="btn btn-outline btn-sm" aria-label="Zoom out">−</button>
+              <span id="zoomPercentBadge" class="pill active" style="min-width:58px;justify-content:center;font-weight:800;cursor:default;">${Math.round(state.roadmapZoom)}%</span>
+              <button id="zoomInBtn" type="button" class="btn btn-outline btn-sm" aria-label="Zoom in">+</button>
+              <button id="zoomResetBtn" type="button" class="btn btn-outline btn-sm" aria-label="${esc(S.reset)}" title="${esc(S.reset)}">↺</button>
             </div>
           </div>
 
-          <input id="zoomSlider" type="range" min="0" max="200" value="${Math.round(state.roadmapZoom)}" style="width:100%;" />
+          <input id="zoomSlider" type="range" min="0" max="200" step="1" value="${Math.round(state.roadmapZoom)}" style="width:100%;" />
 
           <div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;">
             ${MAJORS.map((m) => `<button type="button" class="pill ${m.id === major.id ? 'active' : ''}" style="white-space:nowrap;" data-major-chip="${m.id}">${esc(majorTitle(m))}</button>`).join('')}
@@ -2300,30 +2634,52 @@
               </svg>
 
               ${stageKeys.map((stNum, idx) => `
-                <div class="roadmap-stage-pill" style="left:${pad + idx * (nodeW + colGap)}px;top:${pad}px;">${esc(S.semesterLabel)} ${stNum}</div>
+                <div class="roadmap-stage-pill" style="left:${pad + idx * (nodeW + colGap)}px;top:${pad}px;">${esc((S.semesterStageNames || [])[stNum - 1] || `${S.semesterLabel} ${stNum}`)}</div>
               `).join('')}
 
               ${layouts.map(({ course, x, y }) => {
                 const st = state.courseStatuses[`${major.id}:${course.code}`] || 'NOT_STARTED';
                 const cCol = catColor(course.category);
                 const sCol = statusColor(st);
+                const codeLabel = course.displayCode || course.code;
                 return `
                   <button type="button" class="roadmap-node" data-course-node="${course.code}"
                     style="left:${x}px;top:${y}px;border-color:${st !== 'NOT_STARTED' ? sCol : cCol};">
                     <div class="roadmap-node-head" style="background:${cCol};">
-                      <span>${esc(course.code)}</span>
+                      <span>${esc(codeLabel)}</span>
                       <span>${course.credits}${esc(S.credits)} ▾</span>
                     </div>
                     <div class="roadmap-node-body">
-                      <div class="roadmap-node-title">${esc(course.title)}</div>
+                      <div class="roadmap-node-title">${esc(courseDisplayTitle(course))}</div>
                       <div class="between" style="font-size:10.5px;color:var(--text-sec);">
-                        <span>🔓 ${course.prereq.length ? esc(course.prereq.join(',')) : '—'}</span>
+                        <span>🔓 ${(course.prereq || []).length ? esc(course.prereq.join(',')) : '—'}</span>
                         <span style="font-weight:700;color:${sCol};">${st !== 'NOT_STARTED' ? esc(statusLabel(st, S)) : ''}</span>
                       </div>
                     </div>
                   </button>
                 `;
               }).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="padding:10px 12px;">
+            <div class="between" style="margin-bottom:8px;">
+              <strong style="font-size:0.88rem;">${esc(S.addYear4CourseBtn)}</strong>
+              <span class="muted" style="font-size:0.78rem;">${esc(majorTitle(major))}</span>
+            </div>
+            <div class="grid-2">
+              <input id="customCourseCode" class="input" placeholder="${esc(S.editCourseCodePh)}" />
+              <input id="customCourseTitle" class="input" placeholder="${esc(S.editCourseTitlePh)}" />
+              <select id="customCourseStage" class="select">
+                <option value="7">${esc((S.semesterStageNames || [])[6] || 'Year 4 · Sem 1')}</option>
+                <option value="8">${esc((S.semesterStageNames || [])[7] || 'Year 4 · Sem 2')}</option>
+              </select>
+              <div class="row" style="gap:6px;flex-wrap:nowrap;">
+                <select id="customCourseCredits" class="select" style="flex:1;">
+                  ${[3,4,6,8].map((cr) => `<option value="${cr}">${cr} ${esc(S.credits)}</option>`).join('')}
+                </select>
+                <button id="btnAddCustomCourse" type="button" class="btn btn-primary btn-sm">+</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2339,20 +2695,22 @@
 
     function renderCourseDetailModal(S) {
       const major = MAJORS.find((m) => m.id === state.majorId) || MAJORS[0];
-      const course = major.courses.find((cr) => cr.code === state.roadmapInspectCode);
+      const courses = getEffectiveMajorCourses(major);
+      const course = courses.find((cr) => cr.code === state.roadmapInspectCode);
       if (!course) return '';
       const st = state.courseStatuses[`${major.id}:${course.code}`] || 'NOT_STARTED';
-      const unlocked = major.courses.filter((cr) => cr.prereq.includes(course.code));
+      const unlocked = courses.filter((cr) => (cr.prereq || []).includes(course.code));
+      const stageTitle = (S.semesterStageNames || [])[(course.stage || 1) - 1] || `${S.semesterLabel} ${course.stage}`;
 
       return `
         <div id="courseModalBackdrop" class="modal-backdrop">
           <div class="modal-card">
             <div class="row" style="margin-bottom:8px;">
-              <span class="pill" style="background:${catColor(course.category)};color:#F8FAFE;border:none;">${esc(course.code)}</span>
+              <span class="pill" style="background:${catColor(course.category)};color:#F8FAFE;border:none;">${esc(course.displayCode || course.code)}</span>
               <span class="pill" style="color:${catColor(course.category)};border-color:${catColor(course.category)};">${esc(catLabel(course.category, S))}</span>
-              <span class="muted">${esc(S.semesterLabel)} ${course.stage} · ${course.credits} ${esc(S.credits)}</span>
+              <span class="muted">${esc(stageTitle)} · ${course.credits} ${esc(S.credits)}</span>
             </div>
-            <h3 style="margin:0 0 12px;">${esc(course.title)}</h3>
+            <h3 style="margin:0 0 12px;">${esc(courseDisplayTitle(course))}</h3>
 
             <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px;">${esc(S.courseStatus)}</div>
             <div class="row" style="margin-bottom:14px;">
@@ -2363,18 +2721,30 @@
 
             <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px;">${esc(S.prereq)}</div>
             <div class="row" style="margin-bottom:12px;">
-              ${course.prereq.length ? course.prereq.map((pCode) => {
-                const match = major.courses.find((m) => m.code === pCode);
-                return `<button type="button" class="pill" data-jump-course="${pCode}">${esc(pCode)}${match ? ` · ${esc(match.title)}` : ''}</button>`;
+              ${(course.prereq || []).length ? course.prereq.map((pCode) => {
+                const match = courses.find((m) => m.code === pCode);
+                return `<button type="button" class="pill" data-jump-course="${pCode}">${esc(pCode)}${match ? ` · ${esc(courseDisplayTitle(match))}` : ''}</button>`;
               }).join('') : `<span class="muted">${esc(S.noPrereq)}</span>`}
             </div>
 
             ${unlocked.length ? `
               <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px;">${esc(S.unlocks)}</div>
               <div class="row" style="margin-bottom:14px;">
-                ${unlocked.map((nx) => `<button type="button" class="pill" data-jump-course="${nx.code}">${esc(nx.code)} · ${esc(nx.title)}</button>`).join('')}
+                ${unlocked.map((nx) => `<button type="button" class="pill" data-jump-course="${nx.code}">${esc(nx.displayCode || nx.code)} · ${esc(courseDisplayTitle(nx))}</button>`).join('')}
               </div>
             ` : ''}
+
+            <div class="card" style="background:var(--bg);margin-bottom:12px;padding:10px;">
+              <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;">✏️ ${esc(S.editCourseLabel)}</div>
+              <div class="grid-2" style="margin-bottom:6px;">
+                <input id="editCourseCodeInput" class="input" value="${esc(course.displayCode || course.code)}" placeholder="${esc(S.editCourseCodePh)}" />
+                <select id="editCourseCreditsInput" class="select">
+                  ${[3,4,6,8].map((cr) => `<option value="${cr}" ${cr === course.credits ? 'selected' : ''}>${cr} ${esc(S.credits)}</option>`).join('')}
+                </select>
+              </div>
+              <input id="editCourseTitleInput" class="input" value="${esc(courseDisplayTitle(course))}" placeholder="${esc(S.editCourseTitlePh)}" style="margin-bottom:6px;" />
+              <button id="btnSaveCourseEdit" type="button" class="btn btn-outline btn-sm" style="width:100%;">${esc(S.saveCourseEdit)}</button>
+            </div>
 
             <div style="text-align:end;">
               <button id="closeCourseModalBtn" type="button" class="btn btn-primary">${esc(S.done)}</button>
@@ -2506,26 +2876,8 @@
     function renderSupportContent(S) {
       const depts = ['All', 'Student Affairs', 'IT Department', 'Admission & Registration', 'Financial Department', 'Faculties & Units', 'Technical Support'];
       const filtered = SUPPORT_CONTACTS.filter((ct) => state.supportDept === 'All' || ct.dept === state.supportDept);
-      const isStudent = state.role === 'STUDENT';
       return `
         <div style="display:flex;flex-direction:column;gap:12px;">
-          ${isStudent ? `
-            <div class="card" style="background:var(--surface-alt);border-color:var(--primary);">
-              <div class="row" style="gap:8px;margin-bottom:6px;">
-                <span style="font-size:1.35rem;">🛠️</span>
-                <strong>${esc(S.developerSupportTitle)}</strong>
-              </div>
-              <div class="muted" style="margin-bottom:8px;">${esc(S.developerSupportDesc)} <strong>engsohail245@gmail.com</strong></div>
-              <input id="devIssueSubject" class="input" style="margin-bottom:6px;" placeholder="${esc(S.issueSubjectPh)}" />
-              <textarea id="devIssueBody" class="textarea" rows="2" placeholder="${esc(S.issueDetailsPh)}"></textarea>
-              <div class="between" style="margin-top:8px;">
-                <a href="mailto:engsohail245@gmail.com" class="muted" style="font-size:0.8rem;">✉️ engsohail245@gmail.com</a>
-                <button id="btnSendDevIssue" type="button" class="btn btn-primary btn-sm">✉️ ${esc(S.sendToDeveloper)}</button>
-              </div>
-              ${state.devSupportNotice ? `<div class="muted" style="color:var(--primary);margin-top:6px;">✓ ${esc(state.devSupportNotice)}</div>` : ''}
-            </div>
-          ` : ''}
-
           <div class="row" style="overflow-x:auto;flex-wrap:nowrap;">
             ${depts.map((d) => `<button type="button" class="pill ${state.supportDept === d ? 'active' : ''}" style="white-space:nowrap;" data-support-dept="${d}">${esc(deptLabel(d, S))}</button>`).join('')}
           </div>
@@ -2539,6 +2891,14 @@
               <a href="mailto:${esc(ct.email)}" class="btn btn-primary btn-sm">✉️ ${esc(S.emailBtn)}</a>
             </div>
           `).join('')}
+
+          <div class="card between">
+            <div class="row">
+              <span style="font-size:1.25rem;">🛡️</span>
+              <strong>${esc(S.privacyPolicy)}</strong>
+            </div>
+            <button id="openPrivacyFromSupportBtn" type="button" class="btn btn-outline btn-sm">${esc(S.open)}</button>
+          </div>
         </div>
       `;
     }
@@ -2556,6 +2916,59 @@
               <button id="closeSupportModalBtn" type="button" class="btn btn-outline btn-sm">${esc(S.close)}</button>
             </div>
             ${renderSupportContent(S)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAppSupportModal(S) {
+      return `
+        <div id="appSupportModalBackdrop" class="modal-backdrop">
+          <div class="modal-card">
+            <div class="between" style="margin-bottom:10px;">
+              <h3 style="margin:0;">🛠️ ${esc(S.developerSupportTitle)}</h3>
+              <button id="closeAppSupportModalBtn" type="button" class="btn btn-outline btn-sm">${esc(S.close)}</button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;">${esc(S.developerSupportDesc)}</p>
+            <div class="card" style="background:var(--surface-alt);margin-bottom:10px;padding:10px;">
+              <div style="font-weight:700;margin-bottom:6px;">✉️ engsohail245@gmail.com</div>
+              <div style="font-weight:700;">✉️ Mmok69700@gmail.com</div>
+            </div>
+            <input id="devIssueSubject" class="input" style="margin-bottom:8px;" placeholder="${esc(S.issueSubjectPh)}" />
+            <textarea id="devIssueBody" class="textarea" rows="3" placeholder="${esc(S.issueDetailsPh)}"></textarea>
+            ${state.devSupportNotice ? `<div class="muted" style="color:var(--primary);margin-top:8px;font-weight:700;">✓ ${esc(state.devSupportNotice)}</div>` : ''}
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+              <button id="btnSendDevIssue" type="button" class="btn btn-primary" style="width:100%;">✉️ ${esc(S.sendToBothDevelopers)}</button>
+              <div class="grid-2">
+                <button id="btnSendDevIssue1" type="button" class="btn btn-outline btn-sm">✉️ ${esc(S.sendToDeveloper1)}</button>
+                <button id="btnSendDevIssue2" type="button" class="btn btn-outline btn-sm">✉️ ${esc(S.sendToDeveloper2)}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrivacyModal(S) {
+      return `
+        <div id="privacyModalBackdrop" class="modal-backdrop">
+          <div class="modal-card">
+            <div class="between" style="margin-bottom:10px;">
+              <h3 style="margin:0;">🛡️ ${esc(S.privacyPolicy)}</h3>
+              <button id="closePrivacyModalBtn" type="button" class="btn btn-outline btn-sm">${esc(S.close)}</button>
+            </div>
+            <p class="muted" style="margin:0 0 10px;">${esc(S.privacyIntro)}</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+              <div class="card" style="background:var(--bg);padding:10px;">💾 ${esc(S.privacyLocalPoint)}</div>
+              <div class="card" style="background:var(--bg);padding:10px;">🚫 ${esc(S.privacyNoAdsPoint)}</div>
+              <div class="card" style="background:var(--bg);padding:10px;">🧹 ${esc(S.privacyClearPoint)}</div>
+              <div class="card" style="background:var(--bg);padding:10px;">✉️ ${esc(S.privacySupportPoint)}</div>
+            </div>
+            ${state.privacyNotice ? `<div class="muted" style="color:var(--primary);margin-bottom:8px;font-weight:700;">✓ ${esc(state.privacyNotice)}</div>` : ''}
+            <div class="between">
+              <button id="btnClearLocalData" type="button" class="btn btn-danger btn-sm">🗑️ ${esc(S.clearLocalData)}</button>
+              <button id="closePrivacyModalDoneBtn" type="button" class="btn btn-primary btn-sm">${esc(S.done)}</button>
+            </div>
           </div>
         </div>
       `;
@@ -2763,15 +3176,9 @@
           render();
         });
       });
-      document.getElementById('btnDemoEntry')?.addEventListener('click', () => {
+      document.getElementById('btnQuickEntry')?.addEventListener('click', () => {
         state.loggedIn = true;
-        state.authProvider = 'demo';
-        saveState();
-        render();
-      });
-      document.getElementById('btnGoogleSignIn')?.addEventListener('click', () => {
-        state.loggedIn = true;
-        state.authProvider = 'google_local';
+        state.authProvider = 'guest';
         saveState();
         render();
       });
@@ -2781,7 +3188,8 @@
         const notice = document.getElementById('authNotice');
         if (notice) notice.textContent = `Microsoft Entra ID (${MICROSOFT_ENTRA_CLIENT_ID.slice(0, 8)}…)`;
         try {
-          window.open(url, '_blank', 'noopener');
+          const isIframe = window.self !== window.top;
+          if (!isIframe) window.open(url, '_blank', 'noopener');
         } catch (_) {}
         state.loggedIn = true;
         state.authProvider = 'microsoft';
@@ -2790,6 +3198,16 @@
       });
       document.getElementById('btnOpenDownloads')?.addEventListener('click', () => {
         state.showDownloadsModal = true;
+        render();
+      });
+      document.getElementById('authAppSupportBtn')?.addEventListener('click', () => {
+        state.showAppSupportModal = true;
+        state.devSupportNotice = '';
+        render();
+      });
+      document.getElementById('openPrivacyFromAuthBtn')?.addEventListener('click', () => {
+        state.showPrivacyModal = true;
+        state.privacyNotice = '';
         render();
       });
       bindSharedModalEvents();
@@ -2803,18 +3221,65 @@
       document.getElementById('supportModalBackdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'supportModalBackdrop') { state.showSupportModal = false; render(); }
       });
+      document.getElementById('closeAppSupportModalBtn')?.addEventListener('click', () => {
+        state.showAppSupportModal = false;
+        render();
+      });
+      document.getElementById('appSupportModalBackdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'appSupportModalBackdrop') { state.showAppSupportModal = false; render(); }
+      });
+      document.getElementById('openPrivacyFromSupportBtn')?.addEventListener('click', () => {
+        state.showSupportModal = false;
+        state.showPrivacyModal = true;
+        state.privacyNotice = '';
+        render();
+      });
+      document.getElementById('closePrivacyModalBtn')?.addEventListener('click', () => {
+        state.showPrivacyModal = false;
+        render();
+      });
+      document.getElementById('closePrivacyModalDoneBtn')?.addEventListener('click', () => {
+        state.showPrivacyModal = false;
+        render();
+      });
+      document.getElementById('privacyModalBackdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'privacyModalBackdrop') { state.showPrivacyModal = false; render(); }
+      });
+      document.getElementById('btnClearLocalData')?.addEventListener('click', () => {
+        const keepLang = state.language;
+        const keepRole = state.role;
+        const keepLoggedIn = state.loggedIn;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        state = cloneObj(DEFAULT_STATE);
+        state.language = keepLang;
+        state.role = keepRole;
+        state.loggedIn = keepLoggedIn;
+        state.showPrivacyModal = true;
+        state.privacyNotice = t(state.language).localDataCleared;
+        saveState();
+        render();
+      });
       document.querySelectorAll('[data-support-dept]').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.supportDept = btn.getAttribute('data-support-dept');
           render();
         });
       });
-      document.getElementById('btnSendDevIssue')?.addEventListener('click', () => {
-        const sub = encodeURIComponent(document.getElementById('devIssueSubject')?.value.trim() || 'UniSync Student Support');
+      function triggerDeveloperMailto(recipients) {
+        const sub = encodeURIComponent(document.getElementById('devIssueSubject')?.value.trim() || 'UniSync App Support');
         const body = encodeURIComponent(document.getElementById('devIssueBody')?.value.trim() || '');
         state.devSupportNotice = t(state.language).issueSentNotice;
-        try { window.open(`mailto:engsohail245@gmail.com?subject=${sub}&body=${body}`, '_self'); } catch (_) {}
+        try { window.open(`mailto:${recipients}?subject=${sub}&body=${body}`, '_self'); } catch (_) {}
         render();
+      }
+      document.getElementById('btnSendDevIssue')?.addEventListener('click', () => {
+        triggerDeveloperMailto('engsohail245@gmail.com,Mmok69700@gmail.com');
+      });
+      document.getElementById('btnSendDevIssue1')?.addEventListener('click', () => {
+        triggerDeveloperMailto('engsohail245@gmail.com');
+      });
+      document.getElementById('btnSendDevIssue2')?.addEventListener('click', () => {
+        triggerDeveloperMailto('Mmok69700@gmail.com');
       });
       document.getElementById('closeDownloadsModalBtn')?.addEventListener('click', () => {
         state.showDownloadsModal = false;
@@ -2883,7 +3348,6 @@
       });
       document.getElementById('drawerTabNavBtn')?.addEventListener('click', () => { state.drawerSettingsTab = false; render(); });
       document.getElementById('drawerTabSettingsBtn')?.addEventListener('click', () => { state.drawerSettingsTab = true; render(); });
-      document.getElementById('drawerGoSettingsLink')?.addEventListener('click', () => { state.drawerSettingsTab = true; render(); });
       document.querySelectorAll('[data-drawer-nav]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-drawer-nav');
@@ -2931,6 +3395,18 @@
       document.getElementById('drawerDownloadsBtn')?.addEventListener('click', () => {
         state.drawerOpen = false;
         state.showDownloadsModal = true;
+        render();
+      });
+      document.getElementById('drawerAppSupportBtn')?.addEventListener('click', () => {
+        state.drawerOpen = false;
+        state.showAppSupportModal = true;
+        state.devSupportNotice = '';
+        render();
+      });
+      document.getElementById('drawerPrivacyBtn')?.addEventListener('click', () => {
+        state.drawerOpen = false;
+        state.showPrivacyModal = true;
+        state.privacyNotice = '';
         render();
       });
       document.getElementById('drawerSignOutBtn')?.addEventListener('click', () => {
@@ -3366,36 +3842,38 @@
 
       const boardW = parseFloat(board.style.width) || 1200;
       const updateTransform = () => {
-        const scale = zoomPercentToScale(state.roadmapZoom, boardW);
+        const pct = Math.max(0, Math.min(200, Math.round(Number(state.roadmapZoom) || 0)));
+        state.roadmapZoom = pct;
+        const scale = zoomPercentToScale(pct, boardW);
         board.style.transform = `translate(${state.roadmapPanX}px, ${state.roadmapPanY}px) scale(${scale})`;
         const lbl = document.getElementById('zoomPercentText');
+        const badge = document.getElementById('zoomPercentBadge');
         const S = t(state.language);
-        if (lbl) lbl.textContent = `${S.zoom}: ${Math.round(state.roadmapZoom)}%`;
+        if (lbl) lbl.textContent = `${S.zoom}: ${pct}%`;
+        if (badge) badge.textContent = `${pct}%`;
         const slider = document.getElementById('zoomSlider');
-        if (slider) slider.value = String(Math.round(state.roadmapZoom));
+        if (slider) slider.value = String(pct);
       };
 
-      document.getElementById('zoomZeroBtn')?.addEventListener('click', () => {
-        state.roadmapZoom = 0; state.roadmapPanX = 0; state.roadmapPanY = 0;
-        saveState(); updateTransform();
-      });
       document.getElementById('zoomOutBtn')?.addEventListener('click', () => {
-        state.roadmapZoom = Math.max(0, state.roadmapZoom - 15);
+        state.roadmapZoom = Math.max(0, Math.round(state.roadmapZoom) - 15);
         saveState(); updateTransform();
       });
       document.getElementById('zoomInBtn')?.addEventListener('click', () => {
-        state.roadmapZoom = Math.min(200, state.roadmapZoom + 15);
+        state.roadmapZoom = Math.min(200, Math.round(state.roadmapZoom) + 15);
         saveState(); updateTransform();
       });
       document.getElementById('zoomResetBtn')?.addEventListener('click', () => {
-        state.roadmapZoom = window.innerWidth < 600 ? 70 : 100;
+        state.roadmapZoom = 0;
         state.roadmapPanX = 0; state.roadmapPanY = 0;
         saveState(); updateTransform();
       });
-      document.getElementById('zoomSlider')?.addEventListener('input', (e) => {
-        state.roadmapZoom = Math.max(0, Math.min(200, Number(e.target.value)));
+      const onSliderZoom = (e) => {
+        state.roadmapZoom = Math.max(0, Math.min(200, Number(e.target.value) || 0));
         saveState(); updateTransform();
-      });
+      };
+      document.getElementById('zoomSlider')?.addEventListener('input', onSliderZoom);
+      document.getElementById('zoomSlider')?.addEventListener('change', onSliderZoom);
 
       let dragging = false, moved = false, startX = 0, startY = 0, basePanX = 0, basePanY = 0, pinchDist = 0, pinchZoomBase = state.roadmapZoom;
       vp.addEventListener('pointerdown', (e) => {
@@ -3472,6 +3950,31 @@
           state.roadmapInspectCode = btn.getAttribute('data-jump-course');
           render();
         });
+      });
+      document.getElementById('btnSaveCourseEdit')?.addEventListener('click', () => {
+        if (!state.roadmapInspectCode) return;
+        const code = document.getElementById('editCourseCodeInput')?.value.trim() || state.roadmapInspectCode;
+        const title = document.getElementById('editCourseTitleInput')?.value.trim();
+        const credits = Number(document.getElementById('editCourseCreditsInput')?.value) || 4;
+        state.customCourseEdits[`${state.majorId}:${state.roadmapInspectCode}`] = {
+          code,
+          title: title || code,
+          titleAr: title || code,
+          credits
+        };
+        saveState();
+        render();
+      });
+      document.getElementById('btnAddCustomCourse')?.addEventListener('click', () => {
+        const code = document.getElementById('customCourseCode')?.value.trim().toUpperCase();
+        const title = document.getElementById('customCourseTitle')?.value.trim();
+        const stage = Number(document.getElementById('customCourseStage')?.value) || 7;
+        const credits = Number(document.getElementById('customCourseCredits')?.value) || 4;
+        if (!code || !title) return;
+        const list = (state.customMajorCourses[state.majorId] = state.customMajorCourses[state.majorId] || []);
+        list.push({ code, title, titleAr: title, credits, category: 'CORE', stage, prereq: [] });
+        saveState();
+        render();
       });
     }
 

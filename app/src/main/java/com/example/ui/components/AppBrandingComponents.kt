@@ -14,15 +14,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContentCopy
@@ -59,12 +63,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,6 +111,77 @@ fun UniSyncAppBadgeIcon(
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
         )
+    }
+}
+
+private val PersonalDevHexagonShape = GenericShape { size, _ ->
+    val w = size.width
+    val h = size.height
+    moveTo(w * 0.50f, 0f)
+    lineTo(w * 0.94f, h * 0.25f)
+    lineTo(w * 0.94f, h * 0.75f)
+    lineTo(w * 0.50f, h)
+    lineTo(w * 0.06f, h * 0.75f)
+    lineTo(w * 0.06f, h * 0.25f)
+    close()
+}
+
+@Composable
+fun PersonalDevSupportBadge(
+    size: Dp = 30.dp,
+    contentDescription: String? = null,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .let { mod ->
+                if (contentDescription != null) {
+                    mod.semantics { this.contentDescription = contentDescription }
+                } else mod
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(PersonalDevHexagonShape)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF0F766E),
+                            Color(0xFFD97706),
+                            Color(0xFFEA580C)
+                        )
+                    )
+                )
+                .border(1.2.dp, Color(0xFFFDE68A), PersonalDevHexagonShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Build,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(size * 0.50f)
+            )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 1.dp, y = (-1).dp)
+                .size(size * 0.36f)
+                .clip(CircleShape)
+                .background(Color(0xFF111827))
+                .border(1.dp, Color(0xFFFBBF24), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = null,
+                tint = Color(0xFFFBBF24),
+                modifier = Modifier.size(size * 0.22f)
+            )
+        }
     }
 }
 
@@ -301,34 +380,34 @@ fun PlatformDownloadsDialog(
     val clipboard = LocalClipboardManager.current
     var copiedNotice by remember { mutableStateOf<String?>(null) }
 
-    val platforms = remember {
+    val platforms = remember(strings) {
         listOf(
             PlatformDownloadOption(
                 id = "ios",
-                title = "App Store (iOS / iPadOS)",
-                subtitle = "iPhone & iPad · Safari Add to Home Screen",
-                guide = "Open UniSync in Safari on iPhone/iPad → tap Share → Add to Home Screen, or install via configured App Store link.",
+                title = strings?.iosPlatformTitle ?: "App Store (iOS / iPadOS)",
+                subtitle = if (strings?.isArabic == true) "آيفون وآيباد · Safari أضف للشاشة الرئيسية" else "iPhone & iPad · Safari Add to Home Screen",
+                guide = if (strings?.isArabic == true) "افتح UniSync في Safari ثم اضغط مشاركة ← إضافة إلى الشاشة الرئيسية." else "Open UniSync in Safari on iPhone/iPad → tap Share → Add to Home Screen.",
                 icon = Icons.Default.PhoneIphone
             ),
             PlatformDownloadOption(
                 id = "android",
-                title = "Google Play (Android)",
-                subtitle = "Native Android App · Play Store & PWA",
-                guide = "Running natively on Android. Share the web/app link or open via Google Play.",
+                title = strings?.androidPlatformTitle ?: "Android (Native App & PWA)",
+                subtitle = if (strings?.isArabic == true) "تطبيق أندرويد وتطبيق ويب متكامل PWA" else "Native Android App & Progressive Web App",
+                guide = if (strings?.isArabic == true) "يعمل مباشرة على أندرويد أو عبر المتصفح كتطبيق ويب PWA." else "Running natively on Android or installable directly via browser PWA.",
                 icon = Icons.Default.Android
             ),
             PlatformDownloadOption(
                 id = "windows",
-                title = "Windows",
-                subtitle = "Windows 10 / 11 Desktop App",
-                guide = "Open UniSync in Microsoft Edge or Chrome on Windows → click Install App in the address bar.",
+                title = strings?.windowsPlatformTitle ?: "Windows",
+                subtitle = if (strings?.isArabic == true) "تطبيق سطح المكتب لويندوز 10 / 11" else "Windows 10 / 11 Desktop App",
+                guide = if (strings?.isArabic == true) "افتح UniSync في Edge أو Chrome ثم اختر تثبيت التطبيق من شريط العنوان." else "Open UniSync in Microsoft Edge or Chrome on Windows → click Install App in the address bar.",
                 icon = Icons.Default.DesktopWindows
             ),
             PlatformDownloadOption(
                 id = "macos",
-                title = "macOS",
-                subtitle = "Mac Desktop & Safari Dock App",
-                guide = "Open UniSync in Safari (File → Add to Dock) or Chrome on macOS to run as a standalone desktop app.",
+                title = strings?.macosPlatformTitle ?: "macOS",
+                subtitle = if (strings?.isArabic == true) "تطبيق سطح المكتب لـ Mac" else "Mac Desktop & Safari Dock App",
+                guide = if (strings?.isArabic == true) "افتح UniSync في Safari (ملف ← إضافة إلى Dock) لتشغيله كتطبيق مستقل." else "Open UniSync in Safari (File → Add to Dock) or Chrome on macOS to run as a standalone desktop app.",
                 icon = Icons.Default.LaptopMac
             )
         )
@@ -340,7 +419,7 @@ fun PlatformDownloadsDialog(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("UniSync Apps", style = MaterialTheme.typography.titleMedium)
+                Text(if (strings?.isArabic == true) "تطبيقات UniSync" else "UniSync Apps", style = MaterialTheme.typography.titleMedium)
             }
         },
         text = {
@@ -377,13 +456,13 @@ fun PlatformDownloadsDialog(
                                 OutlinedButton(
                                     onClick = {
                                         clipboard.setText(AnnotatedString(UNISYNC_WEB_APP_URL))
-                                        copiedNotice = "Copied link for ${item.title}"
+                                        copiedNotice = "${strings?.copiedLabel ?: "Copied"}: ${item.title}"
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(13.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Copy Link", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                    Text(strings?.copyLinkLabel ?: "Copy Link", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                 }
                                 TextButton(
                                     onClick = {
@@ -392,7 +471,7 @@ fun PlatformDownloadsDialog(
                                             context.startActivity(intent)
                                         } catch (_: Exception) {
                                             clipboard.setText(AnnotatedString(UNISYNC_WEB_APP_URL))
-                                            copiedNotice = "Link copied"
+                                            copiedNotice = strings?.copiedLabel ?: "Link copied"
                                         }
                                     }
                                 ) {
@@ -423,12 +502,12 @@ fun PlatformDownloadsDialog(
 fun WorkspaceTopHeader(
     title: String,
     subtitle: String,
-    profilePhotoUri: String,
     isOnline: Boolean,
     darkMode: Boolean,
     toggleThemeDescription: String = "Toggle theme",
     onToggleDarkMode: () -> Unit,
-    onOpenAccountSettings: () -> Unit
+    personalDevSupportDescription: String = "Personal Developer Support",
+    onOpenPersonalDevSupport: (() -> Unit)? = null
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -472,10 +551,24 @@ fun WorkspaceTopHeader(
                 }
             }
 
+            if (onOpenPersonalDevSupport != null) {
+                IconButton(
+                    onClick = onOpenPersonalDevSupport,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("personal_dev_support_header_button")
+                ) {
+                    PersonalDevSupportBadge(
+                        size = 28.dp,
+                        contentDescription = personalDevSupportDescription
+                    )
+                }
+            }
+
             IconButton(
                 onClick = onToggleDarkMode,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(48.dp)
                     .testTag("header_dark_mode_button")
             ) {
                 Icon(
@@ -485,11 +578,6 @@ fun WorkspaceTopHeader(
                     modifier = Modifier.size(20.dp)
                 )
             }
-
-            UserAvatarChip(
-                profilePhotoUri = profilePhotoUri,
-                onClick = onOpenAccountSettings
-            )
         }
     }
 }

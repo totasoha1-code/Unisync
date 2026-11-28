@@ -449,6 +449,17 @@ class PreferencesManager(private val context: Context) {
         return updatedTotal
     }
 
+    suspend fun clearAllLocalData() {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+        }
+        withContext(Dispatchers.IO) {
+            try {
+                File(context.filesDir, "avatars").listFiles()?.forEach { it.delete() }
+            } catch (_: Exception) {}
+        }
+    }
+
     companion object {
         fun resolveDisplayName(context: Context, uri: Uri, fallback: String = "Attached File"): String {
             return try {

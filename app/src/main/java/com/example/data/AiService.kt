@@ -295,6 +295,73 @@ class AiService {
         }
     }
 
+    data class EmailTranslationAndReply(
+        val translatedText: String,
+        val suggestedReply: String
+    )
+
+    private val translateReplySchema = Schema.obj(
+        properties = mapOf(
+            "translatedText" to Schema.string(description = "Accurate translation of the email subject and body in the target language."),
+            "suggestedReply" to Schema.string(description = "Polite, ready-to-send academic reply written in the email's language or bilingual.")
+        )
+    )
+
+    private val translateReplyModel by lazy {
+        Firebase.ai.generativeModel(
+            modelName = DEFAULT_MODEL,
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+                responseSchema = translateReplySchema
+            }
+        )
+    }
+
+    suspend fun translateAndSuggestReply(
+        email: InboxEmail,
+        targetLanguageCode: String
+    ): Result<EmailTranslationAndReply> {
+        return try {
+            val targetLang = when (targetLanguageCode.lowercase()) {
+                "ar" -> "Arabic"
+                "fr" -> "French"
+                "es" -> "Spanish"
+                "ur" -> "Urdu"
+                "tr" -> "Turkish"
+                "de" -> "German"
+                else -> "Arabic & English"
+            }
+            val prompt = """
+                Translate this AOU academic email clearly into $targetLang, and draft a concise, polite student reply.
+                Course: ${email.courseCode}
+                From: ${email.senderName}
+                Subject: ${email.subject}
+                Body: ${email.body}
+            """.trimIndent()
+            val response = withTimeout(60_000L) {
+                translateReplyModel.generateContent(prompt)
+            }
+            val raw = response.text ?: throw IllegalStateException("AI returned an empty translation response.")
+            val json = JSONObject(raw)
+            Result.success(
+                EmailTranslationAndReply(
+                    translatedText = json.optString("translatedText", email.body),
+                    suggestedReply = json.optString(
+                        "suggestedReply",
+                        "Thank you, ${email.senderName}. I have received your message regarding ${email.courseCode}."
+                    )
+                )
+            )
+        } catch (e: TimeoutCancellationException) {
+            Result.failure(Exception("AI translation timed out. Please try again."))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Translate & suggest reply failed", e)
+            Result.failure(Exception(e.localizedMessage ?: "AI translation failed."))
+        }
+    }
+
     fun streamStudyTutor(
         prompt: String,
         corpusText: String,

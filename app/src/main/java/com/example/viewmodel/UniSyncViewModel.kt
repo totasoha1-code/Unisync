@@ -203,6 +203,9 @@ class UniSyncViewModel(
     private val _aiAnalyzingEmailId = MutableStateFlow<String?>(null)
     val aiAnalyzingEmailId: StateFlow<String?> = _aiAnalyzingEmailId.asStateFlow()
 
+    private val _readEmailIds = MutableStateFlow<Set<String>>(emptySet())
+    val readEmailIds: StateFlow<Set<String>> = _readEmailIds.asStateFlow()
+
     // Voice Notes & Audio Attachments
     private val _voiceNotes = MutableStateFlow(voiceNoteManager.listSavedNotes())
     val voiceNotes: StateFlow<List<VoiceNoteItem>> = _voiceNotes.asStateFlow()
@@ -448,6 +451,30 @@ class UniSyncViewModel(
     fun setTextScale(option: TextScaleOption) {
         viewModelScope.launch {
             prefsManager.setTextScale(option)
+        }
+    }
+
+    fun setMicrosoftConnected(connected: Boolean) {
+        viewModelScope.launch {
+            prefsManager.setMicrosoftConnected(connected)
+        }
+    }
+
+    fun clearLocalData(confirmationMessage: String = "Local data cleared.") {
+        viewModelScope.launch {
+            prefsManager.clearAllLocalData()
+            if (!isCloudAuthenticated) {
+                val role = preferences.value.role
+                _demoPersonalMaterials.value = emptyList()
+                _demoCourseMaterials.value = emptyList()
+                _demoCalendar.value = if (role == UserRole.INSTRUCTOR) {
+                    SampleAcademicData.instructorEvents("demo_user")
+                } else {
+                    SampleAcademicData.studentEvents("demo_user")
+                }
+                _demoForumPosts.value = SampleAcademicData.sampleForumPosts()
+            }
+            _aiActionMessage.value = confirmationMessage
         }
     }
 
@@ -753,8 +780,15 @@ class UniSyncViewModel(
         }
     }
 
+    fun markEmailRead(emailId: String) {
+        _readEmailIds.update { it + emailId }
+    }
+
     suspend fun draftReplyWithAi(email: InboxEmail): Result<String> =
         aiService.draftInstructorReply(email)
+
+    suspend fun translateAndSuggestEmailReply(email: InboxEmail): Result<AiService.EmailTranslationAndReply> =
+        aiService.translateAndSuggestReply(email, preferences.value.languageCode)
 
     // Calendar & Alarm Operations
     fun addCalendarEvent(
